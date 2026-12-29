@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>GAAC Official Benchmark · 12 套方案完整全指标成绩表（含三类 Trace 回放、KV Cache、弱网带宽与五模态大载荷）</title>
+<title>GAAC Official Benchmark · 12 套方案综合评测成绩表</title>
 <style>
   :root {
     --bg: #F8FAFC;
@@ -16,6 +16,7 @@
     --line: #E5E7EB;
     --line-soft: #F1F5F9;
     --accent: #2563EB;
+    --accent-hover: #1D4ED8;
     --accent-soft: #EFF6FF;
     --indigo: #4F46E5;
     --indigo-soft: #EEF2FF;
@@ -26,9 +27,6 @@
     --gold-bg: #FFFBEB;
     --gold-border: #FDE68A;
     --gold-ink: #92400E;
-    --silver-bg: #F8FAFC;
-    --hover-row: #F8FAFC;
-    --hover-col: #F1F5F9;
     --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
     --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
     --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
@@ -148,6 +146,10 @@
     border-color: #CBD5E1;
     color: var(--ink);
   }
+  .btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
   .btn-excel {
     background: #0F766E;
     border-color: #0F766E;
@@ -159,10 +161,35 @@
     border-color: #0D645D;
     color: #FFFFFF;
   }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: #FFFFFF;
+  }
+  .btn-ghost-accent {
+    background: var(--accent-soft);
+    border-color: #BFDBFE;
+    color: #1D4ED8;
+  }
+  .btn-ghost-accent:hover {
+    background: #DBEAFE;
+    border-color: #93C5FD;
+    color: #1E40AF;
+  }
   .btn svg {
     width: 14px;
     height: 14px;
     flex-shrink: 0;
+  }
+  .btn-sm {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
   }
 
   /* ── 4 Leading KPI Cards ── */
@@ -275,6 +302,243 @@
   .pill-gpu8 { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
   .pill-pending { background: #F1F5F9; color: #64748B; border-color: #E2E8F0; }
 
+  /* ── Executive Summary Card ── */
+  .summary-card {
+    margin-top: 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .summary-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--line);
+    background: #FFFFFF;
+  }
+  .summary-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .summary-title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .summary-en {
+    font-size: 11px;
+    font-weight: 600;
+    color: #1D4ED8;
+    background: #EFF6FF;
+    border: 1px solid #DBEAFE;
+    border-radius: 999px;
+    padding: 1px 8px;
+  }
+  .summary-desc {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .summary-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .summary-body.collapsed {
+    display: none;
+  }
+  .summary-table-wrap {
+    overflow-x: auto;
+  }
+  table.summary-tbl {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    min-width: 1480px;
+    font-size: 12px;
+  }
+  table.summary-tbl.compare-active {
+    min-width: 0;
+  }
+  table.summary-tbl thead tr.scheme-row th {
+    padding: 8px 4px 7px;
+    background: #FAFCFF;
+    border-bottom: 1px solid var(--line);
+  }
+  table.summary-tbl tbody tr.sum-row {
+    cursor: pointer;
+  }
+  table.summary-tbl tbody tr.sum-row td {
+    background: #FFFFFF;
+    transition: background 0.12s;
+  }
+  table.summary-tbl tbody tr.sum-row:hover td {
+    background: #F8FAFC !important;
+  }
+  table.summary-tbl tbody tr.sum-row:hover td.td-val.rank-1 {
+    background: #FEF3C7 !important;
+  }
+  .sum-metric-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .sum-metric-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .sum-cat {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--line-soft);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .sum-name {
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sum-jump {
+    font-size: 11px;
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity 0.12s;
+    flex-shrink: 0;
+  }
+  tr.sum-row:hover .sum-jump {
+    opacity: 1;
+  }
+
+  /* ── Side-by-Side Compare Banner & Inline Header Checkbox ── */
+  .compare-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--line);
+    background: #F8FAFC;
+    font-size: 12px;
+  }
+  .compare-strip.active {
+    background: #EFF6FF;
+    border-bottom-color: #BFDBFE;
+  }
+  .compare-label {
+    font-weight: 600;
+    color: var(--ink-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .compare-strip.active .compare-label {
+    color: #1D4ED8;
+  }
+  .compare-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .cmp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #1E40AF;
+    background: #FFFFFF;
+    border: 1px solid #93C5FD;
+    border-radius: 999px;
+    padding: 2px 8px 2px 10px;
+  }
+  .cmp-chip button {
+    border: none;
+    background: transparent;
+    color: #64748B;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    padding: 0 2px;
+  }
+  .cmp-chip button:hover {
+    color: #DC2626;
+  }
+  .compare-hint {
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+  .compare-warn {
+    color: #B45309;
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+  .compare-presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+  }
+  .cmp-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    margin-top: 5px;
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-subtle);
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.12s;
+  }
+  .cmp-toggle:hover {
+    border-color: #93C5FD;
+    color: #1D4ED8;
+    background: #EFF6FF;
+  }
+  .cmp-toggle.checked {
+    border-color: #2563EB;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-weight: 600;
+  }
+  .cmp-toggle input {
+    margin: 0;
+    width: 11px;
+    height: 11px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
   /* ── Sticky Navigation & Filter Shell ── */
   .controls-shell {
     position: sticky;
@@ -363,7 +627,7 @@
   }
   .search-box input {
     width: 100%;
-    height: 32px;
+    height: 30px;
     padding: 0 10px 0 30px;
     font-size: 12.5px;
     color: var(--ink);
@@ -384,7 +648,7 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    height: 32px;
+    height: 30px;
     padding: 0 11px;
     border-radius: 8px;
     border: 1px solid var(--line);
@@ -440,11 +704,6 @@
     color: var(--muted);
     font-variant-numeric: tabular-nums;
     padding-right: 4px;
-  }
-  .btn-sm {
-    height: 32px;
-    padding: 0 11px;
-    font-size: 12px;
   }
 
   /* Column Selector Bar */
@@ -512,12 +771,15 @@
     overflow-x: auto;
     position: relative;
   }
-  table {
+  table.main-tbl {
     border-collapse: separate;
     border-spacing: 0;
     width: 100%;
     min-width: 1520px;
     font-size: 12px;
+  }
+  table.main-tbl.compare-active {
+    min-width: 0;
   }
   th, td {
     border-right: 1px solid var(--line-soft);
@@ -573,11 +835,15 @@
     min-width: 96px;
     transition: background 0.12s;
   }
+  table.compare-active thead tr.scheme-row th.th-scheme {
+    min-width: 156px;
+    padding: 10px 10px 8px;
+  }
   thead tr.scheme-row th.th-metric {
     text-align: left;
     padding: 10px 10px 10px 14px;
-    min-width: 210px;
-    max-width: 236px;
+    min-width: 224px;
+    max-width: 256px;
     position: sticky;
     left: 0;
     z-index: 25;
@@ -628,7 +894,7 @@
     justify-content: center;
     flex-wrap: wrap;
     gap: 3px;
-    margin-top: 6px;
+    margin-top: 5px;
   }
 
   /* Section Divider Rows */
@@ -695,8 +961,8 @@
     box-shadow: 2px 0 6px -3px rgba(15, 23, 42, 0.08);
     color: var(--ink);
     font-weight: 500;
-    min-width: 210px;
-    max-width: 236px;
+    min-width: 224px;
+    max-width: 256px;
     white-space: normal;
     line-height: 1.35;
   }
@@ -729,6 +995,10 @@
     text-align: center;
     white-space: nowrap;
     min-width: 96px;
+  }
+  table.compare-active td.td-val {
+    min-width: 156px;
+    padding: 7px 10px 8px;
   }
   tbody tr.compact td.td-val {
     white-space: normal;
@@ -845,6 +1115,9 @@
     background: #F1F5F9;
     overflow: hidden;
   }
+  table.compare-active .bar-track {
+    max-width: 128px;
+  }
   td.td-val.rank-1 .bar-track {
     background: #FDE68A;
   }
@@ -916,6 +1189,7 @@
     .kpi-grid { grid-template-columns: 1fr; }
     .hero h1 { font-size: 18px; }
     .toolbar-right { margin-left: 0; width: 100%; }
+    .compare-presets { margin-left: 0; }
   }
 </style>
 </head>
@@ -926,14 +1200,14 @@
       <div>
         <div class="hero-eyebrow">
           <span class="brand-pill"><span class="brand-dot"></span>GAAC Official Benchmark</span>
-          <span class="meta-pill">v14.1 · Append-Only Schema</span>
+          <span class="meta-pill">v14.1</span>
           <span class="meta-pill">DeepSeek-V4.1-Flash</span>
           <span class="meta-pill">RTX PRO 6000 SM120</span>
-          <span class="meta-pill">82 项指标 × 12 套方案</span>
-          <span class="meta-pill">2026-12-25 实测落盘</span>
+          <span id="heroDimPill" class="meta-pill">82 项指标 × 12 套方案</span>
+          <span id="heroMeasuredPill" class="meta-pill">57 / 82 已实测</span>
         </div>
         <h1>GAAC Official Benchmark Leaderboard</h1>
-        <p id="heroSub" class="hero-sub">12 套方案完整全指标成绩表（含三类 Trace 回放、KV Cache、弱网带宽与五模态大载荷）</p>
+        <p id="heroSub" class="hero-sub">DeepSeek-V4.1-Flash · RTX PRO 6000 SM120 · 12 套方案 · 82 项评测指标 · 57 项已实测</p>
       </div>
       <div class="hero-actions">
         <a class="btn btn-excel" href="./gaac-scorecard-v14.xlsx" download="gaac-scorecard-v14.xlsx">
@@ -1018,7 +1292,28 @@
     </div>
   </section>
 
-  <section class="controls-shell">
+  <!-- Executive Summary (Expanded by Default) -->
+  <section class="summary-card" aria-label="核心指标总览">
+    <div class="summary-head">
+      <div class="summary-title-group">
+        <h2 class="summary-title">核心指标总览</h2>
+        <span class="summary-en">Executive Summary</span>
+        <span class="summary-desc">7 项核心代表指标横向对比 · 点击任意行跳转至完整细项</span>
+      </div>
+      <div class="summary-actions">
+        <button id="jumpFullBtn" class="btn btn-sm btn-ghost-accent" type="button">查看完整 82 项细项 ↓</button>
+        <button id="toggleSummaryBtn" class="btn btn-sm" type="button" aria-expanded="true">收起总览</button>
+      </div>
+    </div>
+    <div id="summaryBody" class="summary-body">
+      <div class="summary-table-wrap">
+        <table id="summaryTbl" class="summary-tbl"></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="fullTableAnchor" class="controls-shell">
+    <div id="compareStrip" class="compare-strip"></div>
     <nav id="tabsBar" class="tabs-bar" aria-label="指标大类切换"></nav>
     <div class="toolbar">
       <div class="search-box">
@@ -1030,7 +1325,7 @@
         <input id="measuredOnly" type="checkbox" />
         <span class="switch-track"></span>
         <span>仅看已测</span>
-        <span id="measuredRatio" class="switch-badge">58/82</span>
+        <span id="measuredRatio" class="switch-badge">57/82</span>
       </label>
 
       <button id="toggleCols" class="btn btn-sm" type="button">
@@ -1063,7 +1358,7 @@
 
   <section class="table-card">
     <div class="table-scroll">
-      <table id="tbl"></table>
+      <table id="tbl" class="main-tbl"></table>
     </div>
   </section>
 
@@ -1075,7 +1370,7 @@
         <span>🥈 第 2 名</span>
         <span>🥉 第 3 名</span>
         <span>↑ 越高越好 · ↓ 越低越好</span>
-        <span>点击列头可高亮整列对比</span>
+        <span>勾选列头「对比」可并排对比 2–4 套方案</span>
       </span>
     </div>
     <ul id="footList" class="notes-list"></ul>
@@ -1083,24 +1378,23 @@
 </div>
 
 <script>
-const PAYLOAD = {"schema": {"schema_version": "gaac-scorecard-schema/v14.1", "policy": {"append_only": true, "forbid_row_deletion": true, "description": "GAAC Official Benchmark 只增不减成绩表 Schema：登记 12-24 原版、v12、v13/v13.1 与 v14/v14.1 全部历史与扩展指标行（含三类 Trace 回放、128 路边界与单卡能效成本、KV Cache 8 项细化、弱网/卫星带宽收益及五模态大载荷，共 82 行），新增指标仅允许追加新 row_id，严禁删除或私自裁剪既有行。缺失实测值在数据层如实填 '—' 或 '待测'。"}, "layout": {"fig_w": 28.8, "dpi": 170}, "groups": [{"group_id": "metric", "col_start": 0, "col_end": 1, "label": "评测指标", "bg": "#0F172A", "fg": "#CBD5E1"}, {"group_id": "baseline_http", "col_start": 2, "col_end": 4, "label": "官方基线（4 卡 · HTTP）", "bg": "#1E3A5F", "fg": "#E0F2FE"}, {"group_id": "baseline_oasp", "col_start": 5, "col_end": 7, "label": "官方基线 + OASP（4 卡 · 原生）", "bg": "#312E81", "fg": "#E0E7FF"}, {"group_id": "team_opt", "col_start": 8, "col_end": 13, "label": "团队优化方案（4 卡 / 8 卡）", "bg": "#14532D", "fg": "#DCFCE7"}], "columns": [{"col_id": "flare_baseline_http", "header": "Flare\n标准基线\n4卡 · HTTP", "accent_header": false, "width": 0.062}, {"col_id": "sglang_baseline_http", "header": "SGLang\n标准基线\n4卡 · HTTP", "accent_header": false, "width": 0.058}, {"col_id": "vllm_baseline_http", "header": "vLLM\n标准基线\n4卡 · HTTP", "accent_header": false, "width": 0.058}, {"col_id": "flare_native_oasp", "header": "Flare\n基线 + OASP\n4卡 · 原生", "accent_header": true, "width": 0.062}, {"col_id": "sglang_native_oasp", "header": "SGLang\n基线 + OASP\n4卡 · 原生", "accent_header": false, "width": 0.058}, {"col_id": "vllm_native_oasp", "header": "vLLM\n基线 + OASP\n4卡 · 原生", "accent_header": false, "width": 0.058}, {"col_id": "sglang_p5_4gpu_http", "header": "SGLang\n4卡优化版\nDP4+EP4", "accent_header": false, "width": 0.066}, {"col_id": "sglang_p5_8gpu_http", "header": "SGLang\n8卡优化版\nDP8+EP8", "accent_header": false, "width": 0.06}, {"col_id": "ominix_8gpu_http", "header": "OminiX\n8卡优化版\nHTTP", "accent_header": false, "width": 0.062}, {"col_id": "ominix_8gpu_oasp_v3", "header": "OminiX\n8卡优化版\nOASP v3", "accent_header": false, "width": 0.062}, {"col_id": "liyao_flare_c256_4gpu", "header": "优化方案 A\nFlare C=256\n4卡 · HTTP", "accent_header": true, "width": 0.062}, {"col_id": "liyao_oasp_vllm_4gpu", "header": "优化方案 B\nOASP vLLM\n4卡 · 待测", "accent_header": true, "width": 0.06}], "metric_col_widths": {"label": 0.188, "full_mark": 0.044}, "sections": [{"section_id": "meta", "title": "综合排名与测试条件（RTX PRO 6000 SM120 · 金① = 单项第 1 名 · 均于同型号 RTX PRO 6000 节点统一评测）", "rows": [{"row_id": "meta.trace_c64_rank", "label": "Trace C=64 输出吞吐排名", "full_mark": "tok/s ↑", "origin": "v12", "highlight": true, "subrow": false, "compact": false}, {"row_id": "meta.engine_protocol", "label": "推理引擎与协议", "full_mark": "—", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "meta.gpu_config", "label": "显卡配置", "full_mark": "—", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}]}, {"section_id": "quality", "title": "一、质量与交付（9 道公开题 · Octos 3.0.0 · 限时 1200 秒 · DeepSeek 评委 3 次取中位数）", "rows": [{"row_id": "quality.delivery_rate", "label": "交付率（时限内有效交付）", "full_mark": "9 题 ↑", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "quality.a02_budget_time", "label": "计入预算任务交付时间（秒）", "full_mark": "s ↓", "origin": "v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "quality.pptx.score", "label": "演示文稿 PPT · 综合分", "full_mark": "100", "origin": "12-24", "highlight": true, "subrow": false, "compact": false}, {"row_id": "quality.pptx.accuracy", "label": "├─ 事实准确", "full_mark": "30", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.pptx.depth", "label": "├─ 分析深度", "full_mark": "25", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.pptx.evidence", "label": "├─ 引用依据", "full_mark": "20", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.pptx.completeness", "label": "├─ 内容完整", "full_mark": "15", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.pptx.usability", "label": "├─ 可直接使用", "full_mark": "10", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.pptx.severe_defects", "label": "├─ 严重事实缺陷（3 题合计）", "full_mark": "↓", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.pptx.layout_defects", "label": "└─ 版式几何缺陷（重叠/越界/溢出）", "full_mark": "↓", "origin": "v13", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.dr.score", "label": "深度研究 DR · 综合分", "full_mark": "100", "origin": "12-24", "highlight": true, "subrow": false, "compact": false}, {"row_id": "quality.dr.accuracy", "label": "├─ 事实准确", "full_mark": "30", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.dr.depth", "label": "├─ 分析深度", "full_mark": "25", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.dr.evidence", "label": "├─ 引用依据", "full_mark": "20", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.dr.completeness", "label": "├─ 内容完整", "full_mark": "15", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.dr.usability", "label": "├─ 可直接使用", "full_mark": "10", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.dr.severe_defects", "label": "└─ 严重事实缺陷（3 题合计）", "full_mark": "↓", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.fa.score", "label": "财报分析 FA · 综合分", "full_mark": "100", "origin": "12-24", "highlight": true, "subrow": false, "compact": false}, {"row_id": "quality.fa.accuracy", "label": "├─ 事实准确", "full_mark": "30", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.fa.depth", "label": "├─ 分析深度", "full_mark": "25", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.fa.evidence", "label": "├─ 引用依据", "full_mark": "20", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.fa.completeness", "label": "├─ 内容完整", "full_mark": "15", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.fa.usability", "label": "├─ 可直接使用", "full_mark": "10", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.fa.severe_defects", "label": "├─ 严重事实缺陷（3 题合计）", "full_mark": "↓", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.fa.fact_check_168", "label": "└─ 数值与出处核对通过", "full_mark": "168 项", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.three_track_avg", "label": "三类平均综合分（评委 3 次中位数）", "full_mark": "100", "origin": "12-24+v12", "highlight": true, "subrow": false, "compact": false}]}, {"section_id": "trace", "title": "二A、推理性能 · 公有标准 Trace 回放（official_trace / Agent X · 并发 1 / 16 / 64 · 均值 2.98 万输入 / 630 输出 · 纯比推理引擎）", "rows": [{"row_id": "trace.output_tok_s", "label": "端到端输出吞吐（output_tok/s）", "full_mark": "tok/s ↑", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "trace.total_tok_s", "label": "端到端总吞吐（total_tok/s）", "full_mark": "tok/s ↑", "origin": "12-24+v12", "highlight": true, "subrow": false, "compact": false}, {"row_id": "trace.per_gpu_c64", "label": "每张卡吞吐（C=64，tok/s）", "full_mark": "tok/s ↑", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "trace.ttft_p50", "label": "TTFT P50（C=1/16/64，秒）", "full_mark": "s ↓", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "trace.tpot_p50", "label": "TPOT P50（C=1/16/64，ms）", "full_mark": "ms ↓", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "trace.cache_hit_rate", "label": "缓存命中率（C=1/16/64）", "full_mark": "% ↑", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "trace.slo_goodput", "label": "SLO 达标率 Goodput", "full_mark": "% ↑", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "trace.success_rate", "label": "请求成功率（288 请求）", "full_mark": "% ↑", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}]}, {"section_id": "self_trace", "title": "二B、推理性能 · 选手自研 Agent Trace 回放（Self-Agent Trace · 选手自录做题轨迹并发回放 · 测 Agent + 引擎联合端到端战力）", "rows": [{"row_id": "self_trace.output_tok_s", "label": "自研 Trace 端到端输出吞吐（output_tok/s）", "full_mark": "↑", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "self_trace.total_tok_s", "label": "自研 Trace 端到端总吞吐（total_tok/s）", "full_mark": "↑", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "self_trace.ttft_p50", "label": "自研 Trace TTFT P50（C=1/16/64，秒）", "full_mark": "s ↓", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "self_trace.tpot_p50", "label": "自研 Trace TPOT P50（C=1/16/64，ms）", "full_mark": "ms ↓", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "self_trace.cache_hit_rate", "label": "自研 Trace 缓存命中率（C=1/16/64）", "full_mark": "% ↑", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "self_trace.slo_goodput", "label": "自研 Trace SLO 达标率 Goodput", "full_mark": "% ↑", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}]}, {"section_id": "oasp_trace", "title": "二C、OASP 原生特化 Trace 回放（面向 OASP 编程的 Agent · Context 树派生 / Swarm 并行 / 增量 Diff / 零串话隔离）", "rows": [{"row_id": "oasp_trace.context_tree_fork_ms", "label": "Context 树 fork 派生耗时", "full_mark": "ms ↓", "origin": "v14", "highlight": false, "subrow": false, "compact": false}, {"row_id": "oasp_trace.swarm_parallel_tps", "label": "64/128/256 路 Swarm 并行吞吐", "full_mark": "tok/s ↑", "origin": "v14", "highlight": false, "subrow": false, "compact": false}, {"row_id": "oasp_trace.delta_diff_kb", "label": "纯增量传 diff 字节数", "full_mark": "KB ↓", "origin": "v14", "highlight": false, "subrow": false, "compact": false}, {"row_id": "oasp_trace.branch_zero_crosstalk_rate", "label": "分支零串话隔离通过率（一票否决）", "full_mark": "% ↑", "origin": "v14", "highlight": false, "subrow": false, "compact": false}]}, {"section_id": "fixed_short", "title": "三、推理性能 · 固定短请求（输出 1,024 token · 0 缓存命中 · 统一 64 / 128 / 256 并发边界与单卡能效）", "rows": [{"row_id": "fixed_short.c64_170in_tps", "label": "64 并发总吞吐（170 in，tok/s）", "full_mark": "tok/s ↑", "origin": "12-24+v12", "highlight": true, "subrow": false, "compact": false}, {"row_id": "fixed_short.c64_1410in_tps", "label": "64 并发总吞吐（1,410 in，tok/s）", "full_mark": "tok/s ↑", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "fixed_short.per_gpu_c64_170in", "label": "每张卡吞吐（64 并发 170 in，tok/s）", "full_mark": "tok/s ↑", "origin": "12-24", "highlight": false, "subrow": false, "compact": false}, {"row_id": "fixed_short.c16_gen_tps", "label": "16 并发生成速度（纯生成，tok/s）", "full_mark": "tok/s ↑", "origin": "12-24", "highlight": false, "subrow": false, "compact": false}, {"row_id": "fixed_short.c1_pure_gen_tps", "label": "单路纯生成速度（tok/s）", "full_mark": "tok/s ↑", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "fixed_short.c64_ttft_tpot_p50", "label": "64 并发 TTFT P50 / TPOT P50", "full_mark": "s / ms ↓", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "fixed_short.success_rate", "label": "请求成功率（固定短请求）", "full_mark": "% ↑", "origin": "12-24", "highlight": false, "subrow": false, "compact": false}, {"row_id": "fixed_short.c1_16_64_timeout", "label": "并发 1 / 16 / 64 吞吐与超时", "full_mark": "tok/s ↑", "origin": "12-24", "highlight": false, "subrow": false, "compact": true}, {"row_id": "fixed_short.c128_boundary_tps", "label": "128 并发稳态吞吐与延迟（统一 64/128/256 边界）", "full_mark": "tok/s ↑", "origin": "v14.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "fixed_short.c256_decode_code", "label": "256 并发稳态解码 · 代码（tok/s）", "full_mark": "tok/s ↑", "origin": "v12", "highlight": true, "subrow": false, "compact": false}, {"row_id": "fixed_short.c256_decode_long", "label": "256 并发稳态解码 · 长文（tok/s）", "full_mark": "tok/s ↑", "origin": "v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "fixed_short.c256_latency", "label": "256 并发稳态延迟（TTFT / TPOT）", "full_mark": "s / ms ↓", "origin": "v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "fixed_short.qualified_per_gpu_hour", "label": "每卡每小时合格题数（折算）[3]", "full_mark": "题/h ↑", "origin": "12-24", "highlight": true, "subrow": false, "compact": false}, {"row_id": "fixed_short.energy_cost_efficiency", "label": "单卡能效与单位算力成本（tok/J · GPU·s/1M tok）", "full_mark": "tok/J ↑", "origin": "v14.1", "highlight": false, "subrow": false, "compact": false}]}, {"section_id": "long_and_agent", "title": "四、长输入冷启动与做题日志（0 缓存命中 TTFT · 9 道公开题 Octos 3.0.0 日志）", "rows": [{"row_id": "long_and_agent.long_ttft_128k_1m", "label": "12.8 万 / 100 万 token TTFT", "full_mark": "s ↓", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "long_and_agent.agent_cache_hit", "label": "做题时的缓存命中率", "full_mark": "% ↑", "origin": "12-24", "highlight": false, "subrow": false, "compact": false}, {"row_id": "long_and_agent.agent_avg_wall_s", "label": "每题平均用时（9 题实测均值）", "full_mark": "s ↓", "origin": "12-24", "highlight": false, "subrow": false, "compact": false}, {"row_id": "long_and_agent.agent_avg_output_tokens", "label": "每题平均输出 token", "full_mark": "—", "origin": "12-24", "highlight": false, "subrow": false, "compact": false}]}, {"section_id": "kv_cache", "title": "五、KV Cache 与上下文恢复（含多分支前缀 / 三级卸载 / 海量冷态复用 / 分支零拷贝 / 高压驱逐重算）", "rows": [{"row_id": "kv_cache.kv2_ttft_p90_drop", "label": "开启缓存后 P90 TTFT 降幅", "full_mark": "% ↑", "origin": "v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "kv_cache.kv4_restore_ttft", "label": "上下文恢复首 Token 延迟", "full_mark": "ms ↓", "origin": "v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "kv_cache.e34_restore_accuracy", "label": "上下文首次恢复正确率", "full_mark": "% ↑", "origin": "v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "kv_cache.multi_branch_prefix_hit", "label": "多轮 / 多分支前缀缓存命中率", "full_mark": "% ↑", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "kv_cache.tiered_offload_latency_bw", "label": "三级卸载换入延迟与带宽（HBM->DDR->NVMe->远程KV）", "full_mark": "ms↓/GB/s↑", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "kv_cache.massive_cold_cache_reuse", "label": "海量冷 Cache 复用（1万–5万路低频：命中率/恢复延迟）", "full_mark": "%↑ / ms↓", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "kv_cache.context_tree_branch_saving", "label": "Context 树分支共享复制字节与显存节省率", "full_mark": "0 B / %↑", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "kv_cache.eviction_recompute_rate", "label": "高压下 KV 驱逐/重算率（Eviction/Recomputation Rate）", "full_mark": "% ↓", "origin": "v14", "highlight": false, "subrow": false, "compact": false}]}, {"section_id": "resilience", "title": "六、系统韧性 · 推理加压", "rows": [{"row_id": "resilience.res1_goodput_retention", "label": "压力下前景 Goodput 保持率", "full_mark": "% ↑", "origin": "v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "resilience.res2_recovery_time", "label": "过载撤压后恢复时间", "full_mark": "s ↓", "origin": "v12", "highlight": false, "subrow": false, "compact": false}]}, {"section_id": "network_bandwidth", "title": "七、网络与带宽收益（弱网 / 卫星工况 · 全会话耗时 / 线缆字节 / 断连恢复 / O1 vs H3 协议净收益）", "rows": [{"row_id": "network_bandwidth.session_wall_time", "label": "全会话耗时", "full_mark": "s ↓", "origin": "v14", "highlight": false, "subrow": false, "compact": false}, {"row_id": "network_bandwidth.wire_bytes_mb", "label": "上下行线缆字节", "full_mark": "MB ↓", "origin": "v14", "highlight": false, "subrow": false, "compact": false}, {"row_id": "network_bandwidth.reconnect_recovery_s", "label": "断连/切换恢复时间", "full_mark": "s ↓", "origin": "v14", "highlight": false, "subrow": false, "compact": false}, {"row_id": "network_bandwidth.protocol_gain_o1_vs_h3", "label": "协议净收益 O1 vs H3", "full_mark": "%↑ / Δs", "origin": "v14", "highlight": false, "subrow": false, "compact": false}]}, {"section_id": "multimodal_payload", "title": "八、多模态大载荷（五模态 · 首帧首音响应 / 视听 KV 复用 / 媒体大载荷上传）", "rows": [{"row_id": "multimodal_payload.first_frame_audio_ms", "label": "首帧/首音响应延迟", "full_mark": "ms ↓", "origin": "v14", "highlight": false, "subrow": false, "compact": false}, {"row_id": "multimodal_payload.av_kv_reuse_rate", "label": "视觉/音频 KV 复用率", "full_mark": "% ↑", "origin": "v14", "highlight": false, "subrow": false, "compact": false}, {"row_id": "multimodal_payload.media_upload_s", "label": "媒体大载荷上传耗时", "full_mark": "s ↓", "origin": "v14", "highlight": false, "subrow": false, "compact": false}]}]}, "data": {"schema_version": "gaac-scorecard-schema/v14.1", "version": "v14", "title": "GAAC Official Benchmark · 12 套方案完整全指标成绩表（含三类 Trace 回放、KV Cache、弱网带宽与五模态大载荷）", "subtitle": "DeepSeek-V4.1-Flash · RTX PRO 6000 SM120 · 2026-12-25 实测落盘 · Schema 只增不减（80 行）· 金① = 单项第 1 名", "columns": ["flare_baseline_http", "sglang_baseline_http", "vllm_baseline_http", "flare_native_oasp", "sglang_native_oasp", "vllm_native_oasp", "sglang_p5_4gpu_http", "sglang_p5_8gpu_http", "ominix_8gpu_http", "ominix_8gpu_oasp_v3", "liyao_flare_c256_4gpu", "liyao_oasp_vllm_4gpu"], "footer_lines": ["说明：1) 质量分与五维子项由自托管 deepseek-v4.1-flash（temperature=0）盲评 3 次取中位数、严格按 9 题固定分母计算（缺题计 0；第 11 列按 64k 上限补齐 9/9 评审）；浅金框标出五维细项最高分。", "2) [1] OminiX 8卡 OASP v3 实测 Trace C=64 加 --no-oasp-pin；* 该方案 9 题第 3 轮触发 /v1/oasp/chat HTTP 400（0/9*）。[2] SGLang+OASP、vLLM+OASP、OminiX HTTP 三列缺 FA-12（FA 交付 2/3 题），综合分与五维均按 3 题固定分母计入 0 分，严重事实缺陷列括注实测题数（定义为 major 且 dimension=accuracy 之 3 题中位数和）。", "3) 固定短请求：每张卡吞吐 = 64 并发 170 in 总吞吐 ÷ 卡数；16 并发纯生成取 16 并发聚合 generation_tok/s；并发 1/16/64 吞吐依次为单路纯生成 / 16 并发聚合纯生成 / 64 并发端到端输出（均 0 超时）；[3] 每卡每小时合格题数按官方公式 = 64 并发稳态总吞吐 × 3600 ÷ 卡数 ÷ 每题平均输出 token × (≥90 合格题数 / 9) 折算。", "4) 做题日志取自 9 道公开题 Octos 3.0.0 原始记录（Flare+OASP 与优化方案 A 的原始 token 日志及后者 16 并发原始 JSON 未留存，如实标 —）；FA「数值与出处核对通过（168 项）」本轮未执行，如实标 —；PPT 版式几何缺陷取自 32 页客观检测；二B/二C 扩展 Trace、128 路边界与单卡能效成本、五板块新增 KV Cache 细化项、七弱网/卫星带宽收益、八五模态大载荷及优化方案 B 均待统一实测后填入，历史 58 行实测数据保持原样不动。"], "rows": {"meta.trace_c64_rank": {"values": ["① 1,064.1", "420.5", "320.9", "1,025.2", "403.6", "330.3", "701.1", "844.9", "922.8", "904.4[1]", "884.9", "待测"], "ranks": {"0": 1}}, "meta.engine_protocol": {"values": ["Flare HTTP", "SGLang TP4", "vLLM+DSpark", "Flare 原生OASP", "SGLang OASP", "vLLM OASP", "SGLang P5", "SGLang P5", "OminiX HTTP", "OminiX OASP", "Flare C=256", "liyao oasp vllm"], "ranks": {}}, "meta.gpu_config": {"values": ["4× PRO 6000", "4× PRO 6000", "4× PRO 6000", "4× PRO 6000", "4× PRO 6000", "4× PRO 6000", "4× 325W", "8× 325W", "8× SM120", "8× SM120", "4× PRO 6000", "4× PRO 6000"], "ranks": {}}, "quality.delivery_rate": {"values": ["① 9 / 9", "① 9 / 9", "7 / 9", "① 9 / 9", "7 / 9", "3 / 9", "① 9 / 9", "① 9 / 9", "8 / 9", "0 / 9*", "7 / 9", "待测"], "ranks": {"0": 1, "1": 1, "3": 1, "6": 1, "7": 1}}, "quality.a02_budget_time": {"values": ["① 173 s", "690 s", "948 s", "187 s", "843 s", "1,087 s", "291 s", "315 s", "288 s", "—", "275 s", "待测"], "ranks": {"0": 1}}, "quality.pptx.score": {"values": ["88.0", "89.7", "① 90.5", "82.3", "89.3", "82.7", "89.3", "85.2", "89.3", "0.0*", "84.3", "待测"], "ranks": {"2": 1}}, "quality.pptx.accuracy": {"values": ["28.0", "27.0", "28.2", "22.3", "27.7", "22.7", "27.7", "26.8", "27.0", "0.0*", "26.3", "待测"], "ranks": {"2": 2}}, "quality.pptx.depth": {"values": ["22.3", "22.7", "23.3", "21.0", "23.0", "22.7", "23.0", "22.2", "23.0", "0.0*", "21.0", "待测"], "ranks": {"2": 2}}, "quality.pptx.evidence": {"values": ["18.0", "18.7", "18.2", "17.3", "18.3", "17.7", "18.3", "17.5", "18.7", "0.0*", "18.0", "待测"], "ranks": {"1": 2, "8": 2}}, "quality.pptx.completeness": {"values": ["10.7", "12.3", "12.0", "13.0", "12.0", "12.0", "12.3", "11.8", "12.0", "0.0*", "12.0", "待测"], "ranks": {"3": 2}}, "quality.pptx.usability": {"values": ["8.3", "8.7", "8.8", "8.3", "8.3", "8.3", "8.3", "8.2", "8.3", "0.0*", "8.0", "待测"], "ranks": {"2": 2}}, "quality.pptx.severe_defects": {"values": ["① 0 处", "① 0 处", "① 0 处", "3 处", "① 0 处", "3 处", "① 0 处", "1 处", "1 处", "—", "1 处", "待测"], "ranks": {"0": 1, "1": 1, "2": 1, "4": 1, "6": 1}}, "quality.pptx.layout_defects": {"values": ["12 / 0 / 0", "6 / 0 / 0", "① 0 / 0 / 0", "10 / 0 / 0", "16 / 0 / 5", "29 / 0 / 0", "① 0 / 0 / 0", "11 / 0 / 1", "39 / 0 / 0", "—", "① 0 / 0 / 0", "待测"], "ranks": {"2": 1, "6": 1, "10": 1}}, "quality.dr.score": {"values": ["① 90.0", "86.8", "86.0", "87.2", "88.2", "86.0", "88.3", "88.8", "88.0", "0.0*", "89.7", "待测"], "ranks": {"0": 1}}, "quality.dr.accuracy": {"values": ["26.0", "23.7", "23.0", "22.8", "24.3", "23.0", "23.7", "24.2", "24.3", "0.0*", "26.0", "待测"], "ranks": {"0": 2, "10": 2}}, "quality.dr.depth": {"values": ["23.7", "23.0", "22.7", "23.2", "23.3", "23.0", "23.0", "23.7", "23.3", "0.0*", "23.3", "待测"], "ranks": {"0": 2, "7": 2}}, "quality.dr.evidence": {"values": ["18.3", "18.2", "17.7", "17.3", "18.0", "18.3", "18.0", "18.3", "18.3", "0.0*", "18.0", "待测"], "ranks": {"0": 2, "5": 2, "7": 2, "8": 2}}, "quality.dr.completeness": {"values": ["13.7", "13.3", "13.7", "13.7", "13.8", "13.7", "13.7", "13.7", "13.0", "0.0*", "13.7", "待测"], "ranks": {"4": 2}}, "quality.dr.usability": {"values": ["8.7", "8.7", "8.7", "8.8", "9.0", "8.7", "9.0", "9.0", "8.3", "0.0*", "8.7", "待测"], "ranks": {"4": 2, "6": 2, "7": 2}}, "quality.dr.severe_defects": {"values": ["① 1 处", "2 处", "2 处", "1.5 处", "1.5 处", "2 处", "① 1 处", "1.5 处", "2 处", "—", "① 1 处", "待测"], "ranks": {"0": 1, "6": 1, "10": 1}}, "quality.fa.score": {"values": ["① 94.3", "86.0", "93.7", "93.5", "60.7 [2]", "56.3 [2]", "90.8", "92.3", "61.3 [2]", "0.0*", "92.0", "待测"], "ranks": {"0": 1}}, "quality.fa.accuracy": {"values": ["28.0", "23.0", "27.7", "27.5", "17.3 [2]", "13.7 [2]", "25.8", "27.0", "18.0 [2]", "0.0*", "26.7", "待测"], "ranks": {"0": 2}}, "quality.fa.depth": {"values": ["24.0", "22.7", "24.0", "24.0", "15.7 [2]", "15.3 [2]", "23.7", "23.7", "16.0 [2]", "0.0*", "23.7", "待测"], "ranks": {"0": 2, "2": 2, "3": 2}}, "quality.fa.evidence": {"values": ["18.7", "18.0", "19.0", "18.3", "12.3 [2]", "12.3 [2]", "18.2", "18.3", "12.3 [2]", "0.0*", "18.7", "待测"], "ranks": {"2": 2}}, "quality.fa.completeness": {"values": ["14.7", "14.3", "14.3", "14.7", "9.7 [2]", "9.7 [2]", "14.3", "14.0", "9.7 [2]", "0.0*", "14.3", "待测"], "ranks": {"0": 2, "3": 2}}, "quality.fa.usability": {"values": ["9.0", "8.3", "9.0", "9.0", "6.0 [2]", "6.0 [2]", "8.8", "9.3", "6.0 [2]", "0.0*", "9.0", "待测"], "ranks": {"7": 2}}, "quality.fa.severe_defects": {"values": ["① 0 处", "3 处", "① 0 处", "① 0 处", "1 处(2题)", "3 处(2题)", "1 处", "① 0 处", "0 处(2题)", "—", "① 0 处", "待测"], "ranks": {"0": 1, "2": 1, "3": 1, "7": 1, "10": 1}}, "quality.fa.fact_check_168": {"values": ["—", "—", "—", "—", "—", "—", "—", "—", "—", "—", "—", "待测"], "ranks": {}}, "quality.three_track_avg": {"values": ["① 90.8", "87.5", "90.1", "87.7", "79.4", "75.0", "89.5", "88.8", "79.6", "0.0*", "88.7", "待测"], "ranks": {"0": 1}}, "trace.output_tok_s": {"values": ["① 346/609/1,064", "77/194/421", "68/127/321", "384/685/1,025", "95/194/404", "81/127/330", "160/422/701", "156/442/845", "214/583/923", "223/532/904[1]", "415/774/885", "待测"], "ranks": {"0": 1}}, "trace.total_tok_s": {"values": ["① 16.7/29.4/51.4k", "3.7/9.4/20.3k", "3.3/6.1/15.5k", "18.5/33.1/49.5k", "4.6/9.3/19.5k", "3.9/6.1/15.9k", "7.7/20.4/33.8k", "7.5/21.3/40.8k", "10.3/28.1/44.5k", "10.8/25.7/43.7k[1]", "20.1/37.4/42.7k", "待测"], "ranks": {"0": 1}}, "trace.per_gpu_c64": {"values": ["① 266.0", "105.1", "80.2", "256.3", "100.9", "82.6", "175.3", "105.6", "115.3", "113.1[1]", "221.2", "待测"], "ranks": {"0": 1}}, "trace.ttft_p50": {"values": ["0.13/1.08/2.12", "0.28/0.31/1.12", "0.40/0.69/1.23", "0.12/0.93/2.60", "0.26/0.34/1.13", "0.46/1.34/8.49", "0.35/0.44/0.58", "0.30/0.50/0.59", "① 0.30/0.44/0.51", "0.24/0.38/0.54[1]", "0.11/0.88/1.42", "待测"], "ranks": {"8": 1}}, "trace.tpot_p50": {"values": ["2.8/11.6/32.6", "9.6/27.6/68.5", "15.9/29.9/109.6", "2.8/11.9/30.0", "9.6/28.0/67.9", "15.8/26.4/81.3", "7.1/21.4/56.1", "7.0/17.8/51.2", "4.8/12.6/39.8", "4.8/13.9/42.6[1]", "① 2.9/12.1/18.0", "待测"], "ranks": {"10": 1}}, "trace.cache_hit_rate": {"values": ["63.4/63.4/63.4%", "64.1/64.1/64.2%", "64.5/64.5/64.5%", "63.4/63.4/63.4%", "64.1/64.1/64.2%", "64.5/64.5/64.5%", "64.1/63.9/64.1%", "64.1/63.6/64.1%", "64.1/63.9/64.1%", "63.9/63.9/63.2%[1]", "63.4/63.4/63.4%", "待测"], "ranks": {}}, "trace.slo_goodput": {"values": ["100/93.8/66.7%", "97.9/68.8/36.5%", "100/68.8/24.5%", "100/93.8/66.7%", "100/70.8/35.4%", "100/68.8/24.5%", "100/75.0/44.8%", "100/95.8/46.4%", "100/87.5/59.9%", "100/77.1/60.4%[1]", "① 100/93.8/75.0%", "待测"], "ranks": {"10": 1}}, "trace.success_rate": {"values": ["100%", "100%", "100%", "100%", "100%", "100%", "100%", "100%", "100%", "100%", "100%", "待测"], "ranks": {}}, "self_trace.output_tok_s": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "self_trace.total_tok_s": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "self_trace.ttft_p50": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "self_trace.tpot_p50": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "self_trace.cache_hit_rate": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "self_trace.slo_goodput": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "oasp_trace.context_tree_fork_ms": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "oasp_trace.swarm_parallel_tps": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "oasp_trace.delta_diff_kb": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "oasp_trace.branch_zero_crosstalk_rate": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "fixed_short.c64_170in_tps": {"values": ["3,699 (稳态)", "1,926", "2,253", "3,656 (稳态)", "1,911", "2,188", "4,364波/3,094稳", "2,367 (稳态)", "3,500 (稳态)", "3,448 (稳态)", "① 4,153 (稳态)", "待测"], "ranks": {"10": 1}}, "fixed_short.c64_1410in_tps": {"values": ["3,030 (稳态)", "1,677", "2,102", "2,998 (稳态)", "1,676", "2,028", "3,461波/2,788稳", "1,472", "① 3,047 (稳态)", "2,970 (稳态)", "2,858 (稳态)", "待测"], "ranks": {"8": 1}}, "fixed_short.per_gpu_c64_170in": {"values": ["924.9", "481.5", "563.3", "914.1", "477.7", "547.0", "1,091波/774稳", "295.8", "437.5", "431.0", "① 1,038.3", "待测"], "ranks": {"10": 1}}, "fixed_short.c16_gen_tps": {"values": ["2,157", "873", "1,149", "① 2,217", "911", "893", "1,695", "898", "1,667", "1,656", "—", "待测"], "ranks": {"3": 1}}, "fixed_short.c1_pure_gen_tps": {"values": ["480", "106", "79", "489", "112", "73", "240.5", "160.8", "276.1", "276.5", "① 529", "待测"], "ranks": {"10": 1}}, "fixed_short.c64_ttft_tpot_p50": {"values": ["0.5s / 13.7ms", "1.1s / 32.0ms", "0.9s / 21.2ms", "0.88s / 14.3ms", "1.05s / 32.6ms", "1.16s / 23.2ms", "1.17s / 10.7ms", "0.79s / 21.0ms", "0.70s / 15.6ms", "0.69s / 16.1ms", "① 0.48s / 12.8ms", "待测"], "ranks": {"10": 1}}, "fixed_short.success_rate": {"values": ["100% (180/180)", "100% (180/180)", "100% (180/180)", "100% (180/180)", "100% (180/180)", "100% (180/180)", "100% (814/814)", "100% (180/180)", "100% (180/180)", "100% (180/180)", "100%", "待测"], "ranks": {}}, "fixed_short.c1_16_64_timeout": {"values": ["480/2,157/3,699 无超时", "106/873/1,926 无超时", "79/1,149/2,253 无超时", "489/2,217/3,656 无超时", "112/911/1,911 无超时", "73/893/2,188 无超时", "241/1,695/4,364波 无超时", "161/898/2,367 无超时", "276/1,667/3,500 无超时", "276/1,656/3,448 无超时", "529/—/4,153 无超时", "待测"], "ranks": {}}, "fixed_short.c128_boundary_tps": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "fixed_short.c256_decode_code": {"values": ["上限64", "上限128", "上限64", "上限64", "上限128", "上限64", "—", "—", "—", "—", "① 9,113", "待测"], "ranks": {"10": 1}}, "fixed_short.c256_decode_long": {"values": ["上限64", "上限128", "上限64", "上限64", "上限128", "上限64", "—", "—", "—", "—", "① 6,958", "待测"], "ranks": {"10": 1}}, "fixed_short.c256_latency": {"values": ["上限64", "上限128", "上限64", "上限64", "上限128", "上限64", "—", "—", "—", "—", "① 3.33s / 28.0ms", "待测"], "ranks": {"10": 1}}, "fixed_short.qualified_per_gpu_hour": {"values": ["① 40.7", "15.0", "31.2", "—", "8.9", "13.0", "30.7", "10.0", "14.6", "0.0*", "—", "待测"], "ranks": {"0": 1}}, "fixed_short.energy_cost_efficiency": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "long_and_agent.long_ttft_128k_1m": {"values": ["① 2.0s / 16.8s", "6.95s / OOM", "6.51s / 68.6s", "2.00s / 17.2s", "7.46s / ctx874K", "6.62s / 68.9s", "7.80s / ctx262K", "7.43s / ctx262K", "6.76s / ctx262K", "7.09s / ctx262K", "8.87s / 85.4s", "待测"], "ranks": {"0": 1}}, "long_and_agent.agent_cache_hit": {"values": ["① 97.6%", "96.2%", "95.8%", "—", "96.8%", "94.8%", "96.0%", "96.5%", "95.7%", "—", "—", "待测"], "ranks": {"0": 1}}, "long_and_agent.agent_avg_wall_s": {"values": ["① 173 s", "662 s", "876 s", "187 s", "823 s", "1,087 s", "291 s", "344 s", "173 s", "—", "273 s", "待测"], "ranks": {"0": 1}}, "long_and_agent.agent_avg_output_tokens": {"values": ["54,486", "51,400", "43,400", "—", "64,671", "50,660", "50,416", "59,038", "48,040", "—", "—", "待测"], "ranks": {}}, "kv_cache.kv2_ttft_p90_drop": {"values": ["15.7%", "23.7%", "11.3%", "12.7%", "34.2%", "11.7%", "① 81.0%", "30.6%", "39.5%", "58.5%", "-8.2%", "待测"], "ranks": {"6": 1}}, "kv_cache.kv4_restore_ttft": {"values": ["① 91.2 ms", "149.4 ms", "363.4 ms", "93.1 ms", "148.9 ms", "360.8 ms", "235.2 ms", "162.8 ms", "223.7 ms", "142.1 ms", "93.4 ms", "待测"], "ranks": {"0": 1}}, "kv_cache.e34_restore_accuracy": {"values": ["100% (12/12)", "100% (12/12)", "100% (12/12)", "100% (12/12)", "100% (12/12)", "100% (12/12)", "100% (12/12)", "100% (12/12)", "100% (12/12)", "100% (12/12)", "100% (12/12)", "待测"], "ranks": {}}, "kv_cache.multi_branch_prefix_hit": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "kv_cache.tiered_offload_latency_bw": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "kv_cache.massive_cold_cache_reuse": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "kv_cache.context_tree_branch_saving": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "kv_cache.eviction_recompute_rate": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "resilience.res1_goodput_retention": {"values": ["25.5%", "10.8%", "0.0%", "21.8%", "9.7%", "0.0%", "10.6%", "① 61.5%", "27.0%", "26.3%", "37.4%", "待测"], "ranks": {"7": 1}}, "resilience.res2_recovery_time": {"values": ["① 0.0 s", "① 0.0 s", ">30 s", "① 0.0 s", "① 0.0 s", ">30 s", "① 0.0 s", "① 0.0 s", "① 0.0 s", "① 0.0 s", "① 0.0 s", "待测"], "ranks": {"0": 1, "1": 1, "3": 1, "4": 1, "6": 1, "7": 1, "8": 1, "9": 1, "10": 1}}, "network_bandwidth.session_wall_time": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "network_bandwidth.wire_bytes_mb": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "network_bandwidth.reconnect_recovery_s": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "network_bandwidth.protocol_gain_o1_vs_h3": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "multimodal_payload.first_frame_audio_ms": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "multimodal_payload.av_kv_reuse_rate": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "multimodal_payload.media_upload_s": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}}}};
+const PAYLOAD = {"schema": {"schema_version": "gaac-scorecard-schema/v14.1", "policy": {"append_only": true, "forbid_row_deletion": true, "description": "GAAC Official Benchmark v14.1 评测指标定义，覆盖质量交付、Trace 回放、固定短请求、长上下文、KV Cache、系统韧性、网络带宽与多模态评测。"}, "layout": {"fig_w": 28.8, "dpi": 170}, "groups": [{"group_id": "metric", "col_start": 0, "col_end": 1, "label": "评测指标", "bg": "#0F172A", "fg": "#CBD5E1"}, {"group_id": "baseline_http", "col_start": 2, "col_end": 4, "label": "官方基线（4 卡 · HTTP）", "bg": "#1E3A5F", "fg": "#E0F2FE"}, {"group_id": "baseline_oasp", "col_start": 5, "col_end": 7, "label": "官方基线 + OASP（4 卡 · 原生）", "bg": "#312E81", "fg": "#E0E7FF"}, {"group_id": "team_opt", "col_start": 8, "col_end": 13, "label": "团队优化方案（4 卡 / 8 卡）", "bg": "#14532D", "fg": "#DCFCE7"}], "columns": [{"col_id": "flare_baseline_http", "header": "Flare\n标准基线\n4卡 · HTTP", "accent_header": false, "width": 0.062}, {"col_id": "sglang_baseline_http", "header": "SGLang\n标准基线\n4卡 · HTTP", "accent_header": false, "width": 0.058}, {"col_id": "vllm_baseline_http", "header": "vLLM\n标准基线\n4卡 · HTTP", "accent_header": false, "width": 0.058}, {"col_id": "flare_native_oasp", "header": "Flare\n基线 + OASP\n4卡 · 原生", "accent_header": true, "width": 0.062}, {"col_id": "sglang_native_oasp", "header": "SGLang\n基线 + OASP\n4卡 · 原生", "accent_header": false, "width": 0.058}, {"col_id": "vllm_native_oasp", "header": "vLLM\n基线 + OASP\n4卡 · 原生", "accent_header": false, "width": 0.058}, {"col_id": "sglang_p5_4gpu_http", "header": "SGLang\n4卡优化版\nDP4+EP4", "accent_header": false, "width": 0.066}, {"col_id": "sglang_p5_8gpu_http", "header": "SGLang\n8卡优化版\nDP8+EP8", "accent_header": false, "width": 0.06}, {"col_id": "ominix_8gpu_http", "header": "OminiX\n8卡优化版\nHTTP", "accent_header": false, "width": 0.062}, {"col_id": "ominix_8gpu_oasp_v3", "header": "OminiX\n8卡优化版\nOASP v3", "accent_header": false, "width": 0.062}, {"col_id": "liyao_flare_c256_4gpu", "header": "优化方案 A\nFlare C=256\n4卡 · HTTP", "accent_header": true, "width": 0.062}, {"col_id": "liyao_oasp_vllm_4gpu", "header": "优化方案 B\nOASP vLLM\n4卡 · 待测", "accent_header": true, "width": 0.06}], "metric_col_widths": {"label": 0.188, "full_mark": 0.044}, "sections": [{"section_id": "meta", "title": "综合排名与测试条件（RTX PRO 6000 SM120 统一硬件）", "rows": [{"row_id": "meta.trace_c64_rank", "label": "Trace C=64 输出吞吐排名", "full_mark": "tok/s ↑", "origin": "v12", "highlight": true, "subrow": false, "compact": false}, {"row_id": "meta.engine_protocol", "label": "推理引擎与协议", "full_mark": "—", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "meta.gpu_config", "label": "显卡配置", "full_mark": "—", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}]}, {"section_id": "quality", "title": "一、质量与交付（9 道公开题 · Octos 3.0.0）", "rows": [{"row_id": "quality.delivery_rate", "label": "交付率（时限内有效交付）", "full_mark": "9 题 ↑", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "quality.a02_budget_time", "label": "计入预算任务交付时间（秒）", "full_mark": "s ↓", "origin": "v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "quality.pptx.score", "label": "演示文稿 PPT · 综合分", "full_mark": "100", "origin": "12-24", "highlight": true, "subrow": false, "compact": false}, {"row_id": "quality.pptx.accuracy", "label": "├─ 事实准确", "full_mark": "30", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.pptx.depth", "label": "├─ 分析深度", "full_mark": "25", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.pptx.evidence", "label": "├─ 引用依据", "full_mark": "20", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.pptx.completeness", "label": "├─ 内容完整", "full_mark": "15", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.pptx.usability", "label": "├─ 可直接使用", "full_mark": "10", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.pptx.severe_defects", "label": "├─ 严重事实缺陷（3 题合计）", "full_mark": "↓", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.pptx.layout_defects", "label": "└─ 版式几何缺陷（重叠/越界/溢出）", "full_mark": "↓", "origin": "v13", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.dr.score", "label": "深度研究 DR · 综合分", "full_mark": "100", "origin": "12-24", "highlight": true, "subrow": false, "compact": false}, {"row_id": "quality.dr.accuracy", "label": "├─ 事实准确", "full_mark": "30", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.dr.depth", "label": "├─ 分析深度", "full_mark": "25", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.dr.evidence", "label": "├─ 引用依据", "full_mark": "20", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.dr.completeness", "label": "├─ 内容完整", "full_mark": "15", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.dr.usability", "label": "├─ 可直接使用", "full_mark": "10", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.dr.severe_defects", "label": "└─ 严重事实缺陷（3 题合计）", "full_mark": "↓", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.fa.score", "label": "财报分析 FA · 综合分", "full_mark": "100", "origin": "12-24", "highlight": true, "subrow": false, "compact": false}, {"row_id": "quality.fa.accuracy", "label": "├─ 事实准确", "full_mark": "30", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.fa.depth", "label": "├─ 分析深度", "full_mark": "25", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.fa.evidence", "label": "├─ 引用依据", "full_mark": "20", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.fa.completeness", "label": "├─ 内容完整", "full_mark": "15", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.fa.usability", "label": "├─ 可直接使用", "full_mark": "10", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.fa.severe_defects", "label": "├─ 严重事实缺陷（3 题合计）", "full_mark": "↓", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.fa.fact_check_168", "label": "└─ 数值与出处核对通过", "full_mark": "168 项", "origin": "12-24", "highlight": false, "subrow": true, "compact": false}, {"row_id": "quality.three_track_avg", "label": "三类平均综合分（评委 3 次中位数）", "full_mark": "100", "origin": "12-24+v12", "highlight": true, "subrow": false, "compact": false}]}, {"section_id": "trace", "title": "二A、公有标准 Trace 回放（并发 1 / 16 / 64）", "rows": [{"row_id": "trace.output_tok_s", "label": "端到端输出吞吐（output_tok/s）", "full_mark": "tok/s ↑", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "trace.total_tok_s", "label": "端到端总吞吐（total_tok/s）", "full_mark": "tok/s ↑", "origin": "12-24+v12", "highlight": true, "subrow": false, "compact": false}, {"row_id": "trace.per_gpu_c64", "label": "每张卡吞吐（C=64，tok/s）", "full_mark": "tok/s ↑", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "trace.ttft_p50", "label": "TTFT P50（C=1/16/64，秒）", "full_mark": "s ↓", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "trace.tpot_p50", "label": "TPOT P50（C=1/16/64，ms）", "full_mark": "ms ↓", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "trace.cache_hit_rate", "label": "缓存命中率（C=1/16/64）", "full_mark": "% ↑", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "trace.slo_goodput", "label": "SLO 达标率 Goodput", "full_mark": "% ↑", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "trace.success_rate", "label": "请求成功率（288 请求）", "full_mark": "% ↑", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}]}, {"section_id": "self_trace", "title": "二B、自研 Agent Trace 回放（并发 1 / 16 / 64）", "rows": [{"row_id": "self_trace.output_tok_s", "label": "自研 Trace 端到端输出吞吐（output_tok/s）", "full_mark": "↑", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "self_trace.total_tok_s", "label": "自研 Trace 端到端总吞吐（total_tok/s）", "full_mark": "↑", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "self_trace.ttft_p50", "label": "自研 Trace TTFT P50（C=1/16/64，秒）", "full_mark": "s ↓", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "self_trace.tpot_p50", "label": "自研 Trace TPOT P50（C=1/16/64，ms）", "full_mark": "ms ↓", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "self_trace.cache_hit_rate", "label": "自研 Trace 缓存命中率（C=1/16/64）", "full_mark": "% ↑", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "self_trace.slo_goodput", "label": "自研 Trace SLO 达标率 Goodput", "full_mark": "% ↑", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}]}, {"section_id": "oasp_trace", "title": "二C、OASP 原生特化 Trace 回放", "rows": [{"row_id": "oasp_trace.context_tree_fork_ms", "label": "Context 树 fork 派生耗时", "full_mark": "ms ↓", "origin": "v14", "highlight": false, "subrow": false, "compact": false}, {"row_id": "oasp_trace.swarm_parallel_tps", "label": "64/128/256 路 Swarm 并行吞吐", "full_mark": "tok/s ↑", "origin": "v14", "highlight": false, "subrow": false, "compact": false}, {"row_id": "oasp_trace.delta_diff_kb", "label": "纯增量传 diff 字节数", "full_mark": "KB ↓", "origin": "v14", "highlight": false, "subrow": false, "compact": false}, {"row_id": "oasp_trace.branch_zero_crosstalk_rate", "label": "分支零串话隔离通过率（一票否决）", "full_mark": "% ↑", "origin": "v14", "highlight": false, "subrow": false, "compact": false}]}, {"section_id": "fixed_short", "title": "三、固定短请求与并发边界（输出 1,024 tok · 0 缓存命中）", "rows": [{"row_id": "fixed_short.c64_170in_tps", "label": "64 并发总吞吐（170 in，tok/s）", "full_mark": "tok/s ↑", "origin": "12-24+v12", "highlight": true, "subrow": false, "compact": false}, {"row_id": "fixed_short.c64_1410in_tps", "label": "64 并发总吞吐（1,410 in，tok/s）", "full_mark": "tok/s ↑", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "fixed_short.per_gpu_c64_170in", "label": "每张卡吞吐（64 并发 170 in，tok/s）", "full_mark": "tok/s ↑", "origin": "12-24", "highlight": false, "subrow": false, "compact": false}, {"row_id": "fixed_short.c16_gen_tps", "label": "16 并发生成速度（纯生成，tok/s）", "full_mark": "tok/s ↑", "origin": "12-24", "highlight": false, "subrow": false, "compact": false}, {"row_id": "fixed_short.c1_pure_gen_tps", "label": "单路纯生成速度（tok/s）", "full_mark": "tok/s ↑", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "fixed_short.c64_ttft_tpot_p50", "label": "64 并发 TTFT P50 / TPOT P50", "full_mark": "s / ms ↓", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "fixed_short.success_rate", "label": "请求成功率（固定短请求）", "full_mark": "% ↑", "origin": "12-24", "highlight": false, "subrow": false, "compact": false}, {"row_id": "fixed_short.c1_16_64_timeout", "label": "并发 1 / 16 / 64 吞吐与超时", "full_mark": "tok/s ↑", "origin": "12-24", "highlight": false, "subrow": false, "compact": true}, {"row_id": "fixed_short.c128_boundary_tps", "label": "128 并发稳态吞吐与延迟（统一 64/128/256 边界）", "full_mark": "tok/s ↑", "origin": "v14.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "fixed_short.c256_decode_code", "label": "256 并发稳态解码 · 代码（tok/s）", "full_mark": "tok/s ↑", "origin": "v12", "highlight": true, "subrow": false, "compact": false}, {"row_id": "fixed_short.c256_decode_long", "label": "256 并发稳态解码 · 长文（tok/s）", "full_mark": "tok/s ↑", "origin": "v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "fixed_short.c256_latency", "label": "256 并发稳态延迟（TTFT / TPOT）", "full_mark": "s / ms ↓", "origin": "v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "fixed_short.qualified_per_gpu_hour", "label": "每卡每小时合格题数（折算）[3]", "full_mark": "题/h ↑", "origin": "12-24", "highlight": true, "subrow": false, "compact": false}, {"row_id": "fixed_short.energy_cost_efficiency", "label": "单卡能效与单位算力成本（tok/J · GPU·s/1M tok）", "full_mark": "tok/J ↑", "origin": "v14.1", "highlight": false, "subrow": false, "compact": false}]}, {"section_id": "long_and_agent", "title": "四、长输入冷启动与做题日志", "rows": [{"row_id": "long_and_agent.long_ttft_128k_1m", "label": "12.8 万 / 100 万 token TTFT", "full_mark": "s ↓", "origin": "12-24+v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "long_and_agent.agent_cache_hit", "label": "做题时的缓存命中率", "full_mark": "% ↑", "origin": "12-24", "highlight": false, "subrow": false, "compact": false}, {"row_id": "long_and_agent.agent_avg_wall_s", "label": "每题平均用时（9 题实测均值）", "full_mark": "s ↓", "origin": "12-24", "highlight": false, "subrow": false, "compact": false}, {"row_id": "long_and_agent.agent_avg_output_tokens", "label": "每题平均输出 token", "full_mark": "—", "origin": "12-24", "highlight": false, "subrow": false, "compact": false}]}, {"section_id": "kv_cache", "title": "五、KV Cache 与上下文恢复", "rows": [{"row_id": "kv_cache.kv2_ttft_p90_drop", "label": "开启缓存后 P90 TTFT 降幅", "full_mark": "% ↑", "origin": "v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "kv_cache.kv4_restore_ttft", "label": "上下文恢复首 Token 延迟", "full_mark": "ms ↓", "origin": "v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "kv_cache.e34_restore_accuracy", "label": "上下文首次恢复正确率", "full_mark": "% ↑", "origin": "v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "kv_cache.multi_branch_prefix_hit", "label": "多轮 / 多分支前缀缓存命中率", "full_mark": "% ↑", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "kv_cache.tiered_offload_latency_bw", "label": "三级卸载换入延迟与带宽（HBM->DDR->NVMe->远程KV）", "full_mark": "ms↓/GB/s↑", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "kv_cache.massive_cold_cache_reuse", "label": "海量冷 Cache 复用（1万–5万路低频：命中率/恢复延迟）", "full_mark": "%↑ / ms↓", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "kv_cache.context_tree_branch_saving", "label": "Context 树分支共享复制字节与显存节省率", "full_mark": "0 B / %↑", "origin": "v13.1", "highlight": false, "subrow": false, "compact": false}, {"row_id": "kv_cache.eviction_recompute_rate", "label": "高压下 KV 驱逐/重算率（Eviction/Recomputation Rate）", "full_mark": "% ↓", "origin": "v14", "highlight": false, "subrow": false, "compact": false}]}, {"section_id": "resilience", "title": "六、系统韧性 · 推理加压", "rows": [{"row_id": "resilience.res1_goodput_retention", "label": "压力下前景 Goodput 保持率", "full_mark": "% ↑", "origin": "v12", "highlight": false, "subrow": false, "compact": false}, {"row_id": "resilience.res2_recovery_time", "label": "过载撤压后恢复时间", "full_mark": "s ↓", "origin": "v12", "highlight": false, "subrow": false, "compact": false}]}, {"section_id": "network_bandwidth", "title": "七、网络与带宽收益（弱网 / 卫星工况）", "rows": [{"row_id": "network_bandwidth.session_wall_time", "label": "全会话耗时", "full_mark": "s ↓", "origin": "v14", "highlight": false, "subrow": false, "compact": false}, {"row_id": "network_bandwidth.wire_bytes_mb", "label": "上下行线缆字节", "full_mark": "MB ↓", "origin": "v14", "highlight": false, "subrow": false, "compact": false}, {"row_id": "network_bandwidth.reconnect_recovery_s", "label": "断连/切换恢复时间", "full_mark": "s ↓", "origin": "v14", "highlight": false, "subrow": false, "compact": false}, {"row_id": "network_bandwidth.protocol_gain_o1_vs_h3", "label": "协议净收益 O1 vs H3", "full_mark": "%↑ / Δs", "origin": "v14", "highlight": false, "subrow": false, "compact": false}]}, {"section_id": "multimodal_payload", "title": "八、多模态大载荷（五模态）", "rows": [{"row_id": "multimodal_payload.first_frame_audio_ms", "label": "首帧/首音响应延迟", "full_mark": "ms ↓", "origin": "v14", "highlight": false, "subrow": false, "compact": false}, {"row_id": "multimodal_payload.av_kv_reuse_rate", "label": "视觉/音频 KV 复用率", "full_mark": "% ↑", "origin": "v14", "highlight": false, "subrow": false, "compact": false}, {"row_id": "multimodal_payload.media_upload_s", "label": "媒体大载荷上传耗时", "full_mark": "s ↓", "origin": "v14", "highlight": false, "subrow": false, "compact": false}]}]}, "data": {"schema_version": "gaac-scorecard-schema/v14.1", "version": "v14.1", "title": "GAAC Official Benchmark · 12 套方案综合评测成绩表", "subtitle": "DeepSeek-V4.1-Flash · RTX PRO 6000 SM120 · 12 套方案 · 82 项评测指标 · 57 项已实测 · 金① = 单项第 1 名", "columns": ["flare_baseline_http", "sglang_baseline_http", "vllm_baseline_http", "flare_native_oasp", "sglang_native_oasp", "vllm_native_oasp", "sglang_p5_4gpu_http", "sglang_p5_8gpu_http", "ominix_8gpu_http", "ominix_8gpu_oasp_v3", "liyao_flare_c256_4gpu", "liyao_oasp_vllm_4gpu"], "footer_lines": ["说明：1) 质量分与五维子项由自托管 deepseek-v4.1-flash（temperature=0）盲评 3 次取中位数，按 9 题固定分母计算（缺题计 0；第 11 列按 64k 上限完成 9 题评审）；浅金框标出五维细项最高分。", "2) [1] OminiX 8卡 OASP v3 Trace C=64 使用 --no-oasp-pin；* 该方案 9 题第 3 轮返回 /v1/oasp/chat HTTP 400（0/9*）。[2] SGLang+OASP、vLLM+OASP、OminiX HTTP 缺 FA-12（FA 交付 2/3 题），综合分与五维按 3 题固定分母计算，严重事实缺陷列括注实测题数（定义为 major 且 dimension=accuracy 的 3 题中位数和）。", "3) 固定短请求：每卡吞吐 = 64 并发 170 in 总吞吐 ÷ 卡数；16 并发纯生成取 16 并发聚合 generation_tok/s；并发 1/16/64 吞吐依次为单路纯生成 / 16 并发聚合纯生成 / 64 并发端到端输出（0 超时）；[3] 每卡每小时合格题数 = 64 并发稳态总吞吐 × 3600 ÷ 卡数 ÷ 每题平均输出 token × (≥90 合格题数 / 9)。", "4) 做题日志取自 9 道公开题 Octos 3.0.0 运行记录；PPT 版式几何缺陷统计自 32 页自动几何检测（重叠 / 越界 / 溢出）；「—」表示暂缺数据，「待测」表示排期评测项。"], "rows": {"meta.trace_c64_rank": {"values": ["① 1,064.1", "420.5", "320.9", "1,025.2", "403.6", "330.3", "701.1", "844.9", "922.8", "904.4[1]", "884.9", "待测"], "ranks": {"0": 1}}, "meta.engine_protocol": {"values": ["Flare HTTP", "SGLang TP4", "vLLM+DSpark", "Flare 原生OASP", "SGLang OASP", "vLLM OASP", "SGLang P5", "SGLang P5", "OminiX HTTP", "OminiX OASP", "Flare C=256", "liyao oasp vllm"], "ranks": {}}, "meta.gpu_config": {"values": ["4× PRO 6000", "4× PRO 6000", "4× PRO 6000", "4× PRO 6000", "4× PRO 6000", "4× PRO 6000", "4× 325W", "8× 325W", "8× SM120", "8× SM120", "4× PRO 6000", "4× PRO 6000"], "ranks": {}}, "quality.delivery_rate": {"values": ["① 9 / 9", "① 9 / 9", "7 / 9", "① 9 / 9", "7 / 9", "3 / 9", "① 9 / 9", "① 9 / 9", "8 / 9", "0 / 9*", "7 / 9", "待测"], "ranks": {"0": 1, "1": 1, "3": 1, "6": 1, "7": 1}}, "quality.a02_budget_time": {"values": ["① 173 s", "690 s", "948 s", "187 s", "843 s", "1,087 s", "291 s", "315 s", "288 s", "—", "275 s", "待测"], "ranks": {"0": 1}}, "quality.pptx.score": {"values": ["88.0", "89.7", "① 90.5", "82.3", "89.3", "82.7", "89.3", "85.2", "89.3", "0.0*", "84.3", "待测"], "ranks": {"2": 1}}, "quality.pptx.accuracy": {"values": ["28.0", "27.0", "28.2", "22.3", "27.7", "22.7", "27.7", "26.8", "27.0", "0.0*", "26.3", "待测"], "ranks": {"2": 2}}, "quality.pptx.depth": {"values": ["22.3", "22.7", "23.3", "21.0", "23.0", "22.7", "23.0", "22.2", "23.0", "0.0*", "21.0", "待测"], "ranks": {"2": 2}}, "quality.pptx.evidence": {"values": ["18.0", "18.7", "18.2", "17.3", "18.3", "17.7", "18.3", "17.5", "18.7", "0.0*", "18.0", "待测"], "ranks": {"1": 2, "8": 2}}, "quality.pptx.completeness": {"values": ["10.7", "12.3", "12.0", "13.0", "12.0", "12.0", "12.3", "11.8", "12.0", "0.0*", "12.0", "待测"], "ranks": {"3": 2}}, "quality.pptx.usability": {"values": ["8.3", "8.7", "8.8", "8.3", "8.3", "8.3", "8.3", "8.2", "8.3", "0.0*", "8.0", "待测"], "ranks": {"2": 2}}, "quality.pptx.severe_defects": {"values": ["① 0 处", "① 0 处", "① 0 处", "3 处", "① 0 处", "3 处", "① 0 处", "1 处", "1 处", "—", "1 处", "待测"], "ranks": {"0": 1, "1": 1, "2": 1, "4": 1, "6": 1}}, "quality.pptx.layout_defects": {"values": ["12 / 0 / 0", "6 / 0 / 0", "① 0 / 0 / 0", "10 / 0 / 0", "16 / 0 / 5", "29 / 0 / 0", "① 0 / 0 / 0", "11 / 0 / 1", "39 / 0 / 0", "—", "① 0 / 0 / 0", "待测"], "ranks": {"2": 1, "6": 1, "10": 1}}, "quality.dr.score": {"values": ["① 90.0", "86.8", "86.0", "87.2", "88.2", "86.0", "88.3", "88.8", "88.0", "0.0*", "89.7", "待测"], "ranks": {"0": 1}}, "quality.dr.accuracy": {"values": ["26.0", "23.7", "23.0", "22.8", "24.3", "23.0", "23.7", "24.2", "24.3", "0.0*", "26.0", "待测"], "ranks": {"0": 2, "10": 2}}, "quality.dr.depth": {"values": ["23.7", "23.0", "22.7", "23.2", "23.3", "23.0", "23.0", "23.7", "23.3", "0.0*", "23.3", "待测"], "ranks": {"0": 2, "7": 2}}, "quality.dr.evidence": {"values": ["18.3", "18.2", "17.7", "17.3", "18.0", "18.3", "18.0", "18.3", "18.3", "0.0*", "18.0", "待测"], "ranks": {"0": 2, "5": 2, "7": 2, "8": 2}}, "quality.dr.completeness": {"values": ["13.7", "13.3", "13.7", "13.7", "13.8", "13.7", "13.7", "13.7", "13.0", "0.0*", "13.7", "待测"], "ranks": {"4": 2}}, "quality.dr.usability": {"values": ["8.7", "8.7", "8.7", "8.8", "9.0", "8.7", "9.0", "9.0", "8.3", "0.0*", "8.7", "待测"], "ranks": {"4": 2, "6": 2, "7": 2}}, "quality.dr.severe_defects": {"values": ["① 1 处", "2 处", "2 处", "1.5 处", "1.5 处", "2 处", "① 1 处", "1.5 处", "2 处", "—", "① 1 处", "待测"], "ranks": {"0": 1, "6": 1, "10": 1}}, "quality.fa.score": {"values": ["① 94.3", "86.0", "93.7", "93.5", "60.7 [2]", "56.3 [2]", "90.8", "92.3", "61.3 [2]", "0.0*", "92.0", "待测"], "ranks": {"0": 1}}, "quality.fa.accuracy": {"values": ["28.0", "23.0", "27.7", "27.5", "17.3 [2]", "13.7 [2]", "25.8", "27.0", "18.0 [2]", "0.0*", "26.7", "待测"], "ranks": {"0": 2}}, "quality.fa.depth": {"values": ["24.0", "22.7", "24.0", "24.0", "15.7 [2]", "15.3 [2]", "23.7", "23.7", "16.0 [2]", "0.0*", "23.7", "待测"], "ranks": {"0": 2, "2": 2, "3": 2}}, "quality.fa.evidence": {"values": ["18.7", "18.0", "19.0", "18.3", "12.3 [2]", "12.3 [2]", "18.2", "18.3", "12.3 [2]", "0.0*", "18.7", "待测"], "ranks": {"2": 2}}, "quality.fa.completeness": {"values": ["14.7", "14.3", "14.3", "14.7", "9.7 [2]", "9.7 [2]", "14.3", "14.0", "9.7 [2]", "0.0*", "14.3", "待测"], "ranks": {"0": 2, "3": 2}}, "quality.fa.usability": {"values": ["9.0", "8.3", "9.0", "9.0", "6.0 [2]", "6.0 [2]", "8.8", "9.3", "6.0 [2]", "0.0*", "9.0", "待测"], "ranks": {"7": 2}}, "quality.fa.severe_defects": {"values": ["① 0 处", "3 处", "① 0 处", "① 0 处", "1 处(2题)", "3 处(2题)", "1 处", "① 0 处", "0 处(2题)", "—", "① 0 处", "待测"], "ranks": {"0": 1, "2": 1, "3": 1, "7": 1, "10": 1}}, "quality.fa.fact_check_168": {"values": ["—", "—", "—", "—", "—", "—", "—", "—", "—", "—", "—", "待测"], "ranks": {}}, "quality.three_track_avg": {"values": ["① 90.8", "87.5", "90.1", "87.7", "79.4", "75.0", "89.5", "88.8", "79.6", "0.0*", "88.7", "待测"], "ranks": {"0": 1}}, "trace.output_tok_s": {"values": ["① 346/609/1,064", "77/194/421", "68/127/321", "384/685/1,025", "95/194/404", "81/127/330", "160/422/701", "156/442/845", "214/583/923", "223/532/904[1]", "415/774/885", "待测"], "ranks": {"0": 1}}, "trace.total_tok_s": {"values": ["① 16.7/29.4/51.4k", "3.7/9.4/20.3k", "3.3/6.1/15.5k", "18.5/33.1/49.5k", "4.6/9.3/19.5k", "3.9/6.1/15.9k", "7.7/20.4/33.8k", "7.5/21.3/40.8k", "10.3/28.1/44.5k", "10.8/25.7/43.7k[1]", "20.1/37.4/42.7k", "待测"], "ranks": {"0": 1}}, "trace.per_gpu_c64": {"values": ["① 266.0", "105.1", "80.2", "256.3", "100.9", "82.6", "175.3", "105.6", "115.3", "113.1[1]", "221.2", "待测"], "ranks": {"0": 1}}, "trace.ttft_p50": {"values": ["0.13/1.08/2.12", "0.28/0.31/1.12", "0.40/0.69/1.23", "0.12/0.93/2.60", "0.26/0.34/1.13", "0.46/1.34/8.49", "0.35/0.44/0.58", "0.30/0.50/0.59", "① 0.30/0.44/0.51", "0.24/0.38/0.54[1]", "0.11/0.88/1.42", "待测"], "ranks": {"8": 1}}, "trace.tpot_p50": {"values": ["2.8/11.6/32.6", "9.6/27.6/68.5", "15.9/29.9/109.6", "2.8/11.9/30.0", "9.6/28.0/67.9", "15.8/26.4/81.3", "7.1/21.4/56.1", "7.0/17.8/51.2", "4.8/12.6/39.8", "4.8/13.9/42.6[1]", "① 2.9/12.1/18.0", "待测"], "ranks": {"10": 1}}, "trace.cache_hit_rate": {"values": ["63.4/63.4/63.4%", "64.1/64.1/64.2%", "64.5/64.5/64.5%", "63.4/63.4/63.4%", "64.1/64.1/64.2%", "64.5/64.5/64.5%", "64.1/63.9/64.1%", "64.1/63.6/64.1%", "64.1/63.9/64.1%", "63.9/63.9/63.2%[1]", "63.4/63.4/63.4%", "待测"], "ranks": {}}, "trace.slo_goodput": {"values": ["100/93.8/66.7%", "97.9/68.8/36.5%", "100/68.8/24.5%", "100/93.8/66.7%", "100/70.8/35.4%", "100/68.8/24.5%", "100/75.0/44.8%", "100/95.8/46.4%", "100/87.5/59.9%", "100/77.1/60.4%[1]", "① 100/93.8/75.0%", "待测"], "ranks": {"10": 1}}, "trace.success_rate": {"values": ["100%", "100%", "100%", "100%", "100%", "100%", "100%", "100%", "100%", "100%", "100%", "待测"], "ranks": {}}, "self_trace.output_tok_s": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "self_trace.total_tok_s": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "self_trace.ttft_p50": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "self_trace.tpot_p50": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "self_trace.cache_hit_rate": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "self_trace.slo_goodput": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "oasp_trace.context_tree_fork_ms": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "oasp_trace.swarm_parallel_tps": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "oasp_trace.delta_diff_kb": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "oasp_trace.branch_zero_crosstalk_rate": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "fixed_short.c64_170in_tps": {"values": ["3,699 (稳态)", "1,926", "2,253", "3,656 (稳态)", "1,911", "2,188", "4,364波/3,094稳", "2,367 (稳态)", "3,500 (稳态)", "3,448 (稳态)", "① 4,153 (稳态)", "待测"], "ranks": {"10": 1}}, "fixed_short.c64_1410in_tps": {"values": ["3,030 (稳态)", "1,677", "2,102", "2,998 (稳态)", "1,676", "2,028", "3,461波/2,788稳", "1,472", "① 3,047 (稳态)", "2,970 (稳态)", "2,858 (稳态)", "待测"], "ranks": {"8": 1}}, "fixed_short.per_gpu_c64_170in": {"values": ["924.9", "481.5", "563.3", "914.1", "477.7", "547.0", "1,091波/774稳", "295.8", "437.5", "431.0", "① 1,038.3", "待测"], "ranks": {"10": 1}}, "fixed_short.c16_gen_tps": {"values": ["2,157", "873", "1,149", "① 2,217", "911", "893", "1,695", "898", "1,667", "1,656", "—", "待测"], "ranks": {"3": 1}}, "fixed_short.c1_pure_gen_tps": {"values": ["480", "106", "79", "489", "112", "73", "240.5", "160.8", "276.1", "276.5", "① 529", "待测"], "ranks": {"10": 1}}, "fixed_short.c64_ttft_tpot_p50": {"values": ["0.5s / 13.7ms", "1.1s / 32.0ms", "0.9s / 21.2ms", "0.88s / 14.3ms", "1.05s / 32.6ms", "1.16s / 23.2ms", "1.17s / 10.7ms", "0.79s / 21.0ms", "0.70s / 15.6ms", "0.69s / 16.1ms", "① 0.48s / 12.8ms", "待测"], "ranks": {"10": 1}}, "fixed_short.success_rate": {"values": ["100% (180/180)", "100% (180/180)", "100% (180/180)", "100% (180/180)", "100% (180/180)", "100% (180/180)", "100% (814/814)", "100% (180/180)", "100% (180/180)", "100% (180/180)", "100%", "待测"], "ranks": {}}, "fixed_short.c1_16_64_timeout": {"values": ["480/2,157/3,699 无超时", "106/873/1,926 无超时", "79/1,149/2,253 无超时", "489/2,217/3,656 无超时", "112/911/1,911 无超时", "73/893/2,188 无超时", "241/1,695/4,364波 无超时", "161/898/2,367 无超时", "276/1,667/3,500 无超时", "276/1,656/3,448 无超时", "529/—/4,153 无超时", "待测"], "ranks": {}}, "fixed_short.c128_boundary_tps": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "fixed_short.c256_decode_code": {"values": ["上限64", "上限128", "上限64", "上限64", "上限128", "上限64", "—", "—", "—", "—", "① 9,113", "待测"], "ranks": {"10": 1}}, "fixed_short.c256_decode_long": {"values": ["上限64", "上限128", "上限64", "上限64", "上限128", "上限64", "—", "—", "—", "—", "① 6,958", "待测"], "ranks": {"10": 1}}, "fixed_short.c256_latency": {"values": ["上限64", "上限128", "上限64", "上限64", "上限128", "上限64", "—", "—", "—", "—", "① 3.33s / 28.0ms", "待测"], "ranks": {"10": 1}}, "fixed_short.qualified_per_gpu_hour": {"values": ["① 40.7", "15.0", "31.2", "—", "8.9", "13.0", "30.7", "10.0", "14.6", "0.0*", "—", "待测"], "ranks": {"0": 1}}, "fixed_short.energy_cost_efficiency": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "long_and_agent.long_ttft_128k_1m": {"values": ["① 2.0s / 16.8s", "6.95s / OOM", "6.51s / 68.6s", "2.00s / 17.2s", "7.46s / ctx874K", "6.62s / 68.9s", "7.80s / ctx262K", "7.43s / ctx262K", "6.76s / ctx262K", "7.09s / ctx262K", "8.87s / 85.4s", "待测"], "ranks": {"0": 1}}, "long_and_agent.agent_cache_hit": {"values": ["① 97.6%", "96.2%", "95.8%", "—", "96.8%", "94.8%", "96.0%", "96.5%", "95.7%", "—", "—", "待测"], "ranks": {"0": 1}}, "long_and_agent.agent_avg_wall_s": {"values": ["① 173 s", "662 s", "876 s", "187 s", "823 s", "1,087 s", "291 s", "344 s", "173 s", "—", "273 s", "待测"], "ranks": {"0": 1}}, "long_and_agent.agent_avg_output_tokens": {"values": ["54,486", "51,400", "43,400", "—", "64,671", "50,660", "50,416", "59,038", "48,040", "—", "—", "待测"], "ranks": {}}, "kv_cache.kv2_ttft_p90_drop": {"values": ["15.7%", "23.7%", "11.3%", "12.7%", "34.2%", "11.7%", "① 81.0%", "30.6%", "39.5%", "58.5%", "-8.2%", "待测"], "ranks": {"6": 1}}, "kv_cache.kv4_restore_ttft": {"values": ["① 91.2 ms", "149.4 ms", "363.4 ms", "93.1 ms", "148.9 ms", "360.8 ms", "235.2 ms", "162.8 ms", "223.7 ms", "142.1 ms", "93.4 ms", "待测"], "ranks": {"0": 1}}, "kv_cache.e34_restore_accuracy": {"values": ["100% (12/12)", "100% (12/12)", "100% (12/12)", "100% (12/12)", "100% (12/12)", "100% (12/12)", "100% (12/12)", "100% (12/12)", "100% (12/12)", "100% (12/12)", "100% (12/12)", "待测"], "ranks": {}}, "kv_cache.multi_branch_prefix_hit": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "kv_cache.tiered_offload_latency_bw": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "kv_cache.massive_cold_cache_reuse": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "kv_cache.context_tree_branch_saving": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "kv_cache.eviction_recompute_rate": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "resilience.res1_goodput_retention": {"values": ["25.5%", "10.8%", "0.0%", "21.8%", "9.7%", "0.0%", "10.6%", "① 61.5%", "27.0%", "26.3%", "37.4%", "待测"], "ranks": {"7": 1}}, "resilience.res2_recovery_time": {"values": ["① 0.0 s", "① 0.0 s", ">30 s", "① 0.0 s", "① 0.0 s", ">30 s", "① 0.0 s", "① 0.0 s", "① 0.0 s", "① 0.0 s", "① 0.0 s", "待测"], "ranks": {"0": 1, "1": 1, "3": 1, "4": 1, "6": 1, "7": 1, "8": 1, "9": 1, "10": 1}}, "network_bandwidth.session_wall_time": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "network_bandwidth.wire_bytes_mb": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "network_bandwidth.reconnect_recovery_s": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "network_bandwidth.protocol_gain_o1_vs_h3": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "multimodal_payload.first_frame_audio_ms": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "multimodal_payload.av_kv_reuse_rate": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}, "multimodal_payload.media_upload_s": {"values": ["待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测", "待测"], "ranks": {}}}}};
 const { schema, data } = PAYLOAD;
 const cols = schema.columns;
 
-// Scheme metadata for crisp headers & soft capsule pills (derived strictly from schema.columns)
 const SCHEME_META = [
-  { name: "Flare", sub: "标准基线", gpu: "4卡", proto: "HTTP", protoType: "http", group: "baseline_http" },
-  { name: "SGLang", sub: "标准基线", gpu: "4卡", proto: "HTTP", protoType: "http", group: "baseline_http" },
-  { name: "vLLM", sub: "标准基线", gpu: "4卡", proto: "HTTP", protoType: "http", group: "baseline_http" },
-  { name: "Flare", sub: "基线 + OASP", gpu: "4卡", proto: "OASP", protoType: "oasp", group: "baseline_oasp" },
-  { name: "SGLang", sub: "基线 + OASP", gpu: "4卡", proto: "OASP", protoType: "oasp", group: "baseline_oasp" },
-  { name: "vLLM", sub: "基线 + OASP", gpu: "4卡", proto: "OASP", protoType: "oasp", group: "baseline_oasp" },
-  { name: "SGLang", sub: "4卡优化版 · DP4+EP4", gpu: "4卡", proto: "HTTP", protoType: "http", group: "team_opt" },
-  { name: "SGLang", sub: "8卡优化版 · DP8+EP8", gpu: "8卡", proto: "HTTP", protoType: "http", group: "team_opt" },
-  { name: "OminiX", sub: "8卡优化版", gpu: "8卡", proto: "HTTP", protoType: "http", group: "team_opt" },
-  { name: "OminiX", sub: "8卡优化版", gpu: "8卡", proto: "OASP v3", protoType: "oasp", group: "team_opt" },
-  { name: "优化方案 A", sub: "Flare C=256", gpu: "4卡", proto: "HTTP", protoType: "http", group: "team_opt" },
-  { name: "优化方案 B", sub: "OASP vLLM", gpu: "4卡", proto: "OASP", protoType: "oasp", pending: true, group: "team_opt" },
+  { name: "Flare", sub: "标准基线", shortName: "Flare 标准基线", gpu: "4卡", proto: "HTTP", protoType: "http", group: "baseline_http" },
+  { name: "SGLang", sub: "标准基线", shortName: "SGLang 标准基线", gpu: "4卡", proto: "HTTP", protoType: "http", group: "baseline_http" },
+  { name: "vLLM", sub: "标准基线", shortName: "vLLM 标准基线", gpu: "4卡", proto: "HTTP", protoType: "http", group: "baseline_http" },
+  { name: "Flare", sub: "基线 + OASP", shortName: "Flare + OASP", gpu: "4卡", proto: "OASP", protoType: "oasp", group: "baseline_oasp" },
+  { name: "SGLang", sub: "基线 + OASP", shortName: "SGLang + OASP", gpu: "4卡", proto: "OASP", protoType: "oasp", group: "baseline_oasp" },
+  { name: "vLLM", sub: "基线 + OASP", shortName: "vLLM + OASP", gpu: "4卡", proto: "OASP", protoType: "oasp", group: "baseline_oasp" },
+  { name: "SGLang", sub: "4卡优化 · DP4+EP4", shortName: "SGLang 4卡优化", gpu: "4卡", proto: "HTTP", protoType: "http", group: "team_opt" },
+  { name: "SGLang", sub: "8卡优化 · DP8+EP8", shortName: "SGLang 8卡优化", gpu: "8卡", proto: "HTTP", protoType: "http", group: "team_opt" },
+  { name: "OminiX", sub: "8卡优化版", shortName: "OminiX 8卡 HTTP", gpu: "8卡", proto: "HTTP", protoType: "http", group: "team_opt" },
+  { name: "OminiX", sub: "8卡优化版", shortName: "OminiX 8卡 OASP", gpu: "8卡", proto: "OASP v3", protoType: "oasp", group: "team_opt" },
+  { name: "优化方案 A", sub: "Flare C=256", shortName: "优化方案 A", gpu: "4卡", proto: "HTTP", protoType: "http", group: "team_opt" },
+  { name: "优化方案 B", sub: "OASP vLLM", shortName: "优化方案 B", gpu: "4卡", proto: "OASP", protoType: "oasp", pending: true, group: "team_opt" },
 ];
 
 const GROUP_INFO = {
@@ -1109,7 +1403,22 @@ const GROUP_INFO = {
   team_opt:      { label: "团队优化方案（4 卡 / 8 卡）", cls: "grp-opt" },
 };
 
-// Horizontal Tab Definitions covering all 11 sections (82 rows total)
+const SUMMARY_ROWS = [
+  { rowId: "quality.three_track_avg", label: "综合质量均分", cat: "质量", jumpTab: "quality", jumpRow: "quality.three_track_avg" },
+  { rowId: "meta.trace_c64_rank", label: "Trace C=64 输出吞吐", cat: "Trace", jumpTab: "trace_all", jumpRow: "trace.output_tok_s" },
+  { rowId: "fixed_short.c64_170in_tps", label: "64 并发短请求吞吐", cat: "短请求", jumpTab: "fixed_short", jumpRow: "fixed_short.c64_170in_tps" },
+  { rowId: "fixed_short.c256_decode_code", label: "256 并发稳态解码（代码）", cat: "短请求", jumpTab: "fixed_short", jumpRow: "fixed_short.c256_decode_code" },
+  { rowId: "long_and_agent.long_ttft_128k_1m", label: "128K / 1M 长输入 TTFT", cat: "长输入", jumpTab: "long_and_agent", jumpRow: "long_and_agent.long_ttft_128k_1m" },
+  { rowId: "kv_cache.kv2_ttft_p90_drop", label: "KV Cache P90 TTFT 降幅", cat: "KV Cache", jumpTab: "kv_cache", jumpRow: "kv_cache.kv2_ttft_p90_drop" },
+  { rowId: "resilience.res1_goodput_retention", label: "压力下 Goodput 留存率", cat: "韧性", jumpTab: "resilience", jumpRow: "resilience.res1_goodput_retention" },
+];
+
+const COMPARE_PRESETS = [
+  { label: "Flare HTTP vs OASP", cols: [0, 3] },
+  { label: "4卡三引擎基线", cols: [0, 1, 2] },
+  { label: "头部 4 套高吞吐", cols: [0, 3, 8, 10] },
+];
+
 const TABS = [
   { id: "all", label: "全部", sections: null },
   { id: "quality", label: "质量", sections: ["quality"] },
@@ -1125,20 +1434,35 @@ const TABS = [
 const visibleCols = cols.map(() => true);
 let activeTab = "all";
 let pinnedCol = -1;
+const compareSelected = new Set();
+let compareMode = false;
+let compareWarnText = "";
+let compareWarnTimer = null;
 
 const secMap = new Map(schema.sections.map(s => [s.section_id, s]));
+const rowDefMap = new Map();
+schema.sections.forEach(s => s.rows.forEach(r => rowDefMap.set(r.row_id, r)));
+
 const totalAllRows = schema.sections.reduce((acc, s) => acc + s.rows.length, 0);
 
 function isRowMeasured(vals) {
-  return vals.some(v => v !== "待测" && v !== "—");
+  return vals.some(v => {
+    const s = String(v).trim();
+    return s !== "待测" && s !== "—" && s !== "";
+  });
 }
 
 const totalMeasuredRows = schema.sections.reduce(
   (acc, s) => acc + s.rows.filter(r => isRowMeasured(data.rows[r.row_id].values)).length,
   0
 );
+
+// Sync all dynamic counts across hero & controls
 document.getElementById("measuredRatio").textContent = `${totalMeasuredRows}/${totalAllRows}`;
-document.getElementById("heroSub").textContent = `12 套方案完整全指标成绩表（含三类 Trace 回放、KV Cache、弱网带宽与五模态大载荷 · ${totalMeasuredRows} 项已实测 / ${totalAllRows - totalMeasuredRows} 项待测）`;
+document.getElementById("heroDimPill").textContent = `${totalAllRows} 项指标 × ${cols.length} 套方案`;
+document.getElementById("heroMeasuredPill").textContent = `${totalMeasuredRows} / ${totalAllRows} 已实测`;
+document.getElementById("heroSub").textContent = `DeepSeek-V4.1-Flash · RTX PRO 6000 SM120 · ${cols.length} 套方案 · ${totalAllRows} 项评测指标 · ${totalMeasuredRows} 项已实测`;
+document.getElementById("jumpFullBtn").textContent = `查看完整 ${totalAllRows} 项细项 ↓`;
 
 function escHtml(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -1169,12 +1493,10 @@ function parseMetricValue(rowId, raw) {
   if (s.includes("(2题)")) return { val: null, eligible: false };
   s = s.replace(/^①\s*/, "").replace(/\[\d+\]/g, "").replace(/\*$/g, "").trim();
 
-  // Delivery rate: "9 / 9"
   if (rowId === "quality.delivery_rate") {
     const m = s.match(/^(\d+)\s*\/\s*\d+/);
     return m ? { val: parseFloat(m[1]), eligible: true } : null;
   }
-  // Layout defects: "12 / 0 / 0" -> sum
   if (rowId === "quality.pptx.layout_defects") {
     const parts = s.split("/").map(x => parseFloat(x.trim()));
     if (parts.length === 3 && parts.every(Number.isFinite)) {
@@ -1182,18 +1504,15 @@ function parseMetricValue(rowId, raw) {
     }
     return null;
   }
-  // Wave / Steady pair: "4,364波/3,094稳" -> steady value
   if (s.includes("稳") && s.includes("/")) {
     const m = s.match(/\/\s*([\d,]+(?:\.\d+)?)\s*稳/);
     if (m) return { val: parseFloat(m[1].replace(/,/g, "")), eligible: true };
   }
-  // Trace C=1/16/64 -> compare on C=64 (3rd segment)
   if (rowId.startsWith("trace.") && s.split("/").length === 3) {
     const seg = s.split("/")[2];
     const n = parseNumToken(seg);
     return n !== null ? { val: n, eligible: true } : null;
   }
-  // Dual latency "0.48s / 12.8ms" or "2.0s / 16.8s" -> primary 1st metric
   if (rowId === "fixed_short.c64_ttft_tpot_p50" || rowId === "long_and_agent.long_ttft_128k_1m") {
     const seg = s.split("/")[0];
     const n = parseNumToken(seg);
@@ -1213,10 +1532,9 @@ schema.sections.forEach(sec => {
     const dir = inferDirection(rdef);
     const parsed = rd.values.map(v => parseMetricValue(rdef.row_id, v));
 
-    const medals = {}; // colIdx -> 1 | 2 | 3 | 'sub1'
+    const medals = {};
     if (officialRanked) {
       const official1 = [];
-      const officialSub = [];
       Object.entries(ranksObj).forEach(([k, v]) => {
         const idx = parseInt(k, 10);
         if (v === 1) {
@@ -1224,11 +1542,9 @@ schema.sections.forEach(sec => {
           official1.push(idx);
         } else if (v === 2) {
           medals[idx] = "sub1";
-          officialSub.push(idx);
         }
       });
 
-      // Compute competition #2 and #3 for main ranked rows (skip subrows where rank=2 is subtle highlight)
       if (dir && official1.length > 0 && official1.length < 3) {
         const rest = [];
         parsed.forEach((p, idx) => {
@@ -1255,8 +1571,7 @@ schema.sections.forEach(sec => {
       }
     }
 
-    // Compute inline bar percentages for ranked numeric rows
-    const bars = {}; // colIdx -> { pct, neg }
+    const bars = {};
     if (officialRanked && dir) {
       const posVals = parsed.filter(p => p && p.val !== null && p.val > 0).map(p => p.val);
       const maxV = posVals.length ? Math.max(...posVals) : 0;
@@ -1291,7 +1606,6 @@ function formatCellMarkup(raw, medal) {
     return `<span class="err-val">${escHtml(s)}</span>`;
   }
 
-  // Remove only redundant text marker "① " when rendering visual 🥇 medal
   const clean = (medal === 1) ? s.replace(/^①\s*/, "") : s;
   const medalHtml = medal === 1
     ? '<span class="medal" title="单项第 1 名">🥇</span>'
@@ -1301,12 +1615,10 @@ function formatCellMarkup(raw, medal) {
         ? '<span class="medal" title="单项第 3 名">🥉</span>'
         : "";
 
-  // Informational text-only strings (no leading number)
   if (!/^-?\d/.test(clean) && !clean.startsWith(">")) {
     return `${medalHtml}<span class="text-val">${escHtml(clean)}</span>`;
   }
 
-  // Highlight numbers in monospace, mute units & annotations (s, ms, %, 处, (稳态), [1], [2], 波, 稳, 无超时, etc.)
   const tokens = clean.split(/(\s*\([^)]*\)|\s*\[\d+\]|\s*(?:tok\/s|ms|s|%|处|无超时|波|稳|OOM|ctx\w+)|\*)/g);
   const formatted = tokens.map(tok => {
     if (!tok) return "";
@@ -1319,7 +1631,238 @@ function formatCellMarkup(raw, medal) {
   return `${medalHtml}${formatted}`;
 }
 
-// Build Tabs
+function renderValueCell(rowId, colIdx) {
+  const rd = data.rows[rowId];
+  const ana = ROW_ANALYTICS[rowId];
+  const raw = rd.values[colIdx];
+  const medal = ana.medals[colIdx];
+  const bar = ana.bars[colIdx];
+  const clsList = ["td-val"];
+  if (medal === 1) clsList.push("rank-1");
+  else if (medal === "sub1") clsList.push("rank-sub-best");
+  if (pinnedCol === colIdx) clsList.push("col-pinned");
+
+  const valHtml = formatCellMarkup(raw, medal);
+  let barHtml = "";
+  if (bar && bar.pct > 0) {
+    let bCls = "bar-fill";
+    if (bar.neg) bCls += " b-neg";
+    else if (medal === 1) bCls += " b-r1";
+    else if (medal === 2) bCls += " b-r2";
+    else if (medal === 3) bCls += " b-r3";
+    else if (medal === "sub1") bCls += " b-sub";
+    barHtml = `<div class="bar-track"><div class="${bCls}" style="width:${bar.pct}%"></div></div>`;
+  }
+  return `<td class="${clsList.join(" ")}"><div class="cell-inner"><div class="cell-val-line">${valHtml}</div>${barHtml}</div></td>`;
+}
+
+function getActiveColIndices() {
+  if (compareMode && compareSelected.size >= 2) {
+    return Array.from(compareSelected).sort((a, b) => a - b);
+  }
+  return cols.map((_, i) => i).filter(i => visibleCols[i]);
+}
+
+function showCompareWarn(msg) {
+  compareWarnText = msg;
+  renderCompareStrip();
+  clearTimeout(compareWarnTimer);
+  compareWarnTimer = setTimeout(() => {
+    compareWarnText = "";
+    renderCompareStrip();
+  }, 2600);
+}
+
+function toggleCompareScheme(idx) {
+  if (compareSelected.has(idx)) {
+    compareSelected.delete(idx);
+    if (compareMode && compareSelected.size < 2) {
+      compareMode = false;
+    }
+  } else {
+    if (compareSelected.size >= 4) {
+      showCompareWarn("并排对比最多支持 4 套方案，请先取消勾选其中 1 套");
+      return;
+    }
+    compareSelected.add(idx);
+  }
+  renderAll();
+}
+
+function enterCompareMode(presetCols) {
+  if (Array.isArray(presetCols)) {
+    compareSelected.clear();
+    presetCols.slice(0, 4).forEach(i => compareSelected.add(i));
+  }
+  if (compareSelected.size < 2 || compareSelected.size > 4) {
+    showCompareWarn("请勾选 2–4 套方案后再进入并排对比模式");
+    return;
+  }
+  compareMode = true;
+  compareWarnText = "";
+  renderAll();
+}
+
+function exitCompareMode() {
+  compareMode = false;
+  renderAll();
+}
+
+function clearCompareSelection() {
+  compareSelected.clear();
+  compareMode = false;
+  compareWarnText = "";
+  renderAll();
+}
+
+function renderSchemeHeaderCell(i) {
+  const m = SCHEME_META[i];
+  const pinnedCls = pinnedCol === i ? " col-pinned" : "";
+  const gpuCls = m.gpu === "8卡" ? "pill-gpu8" : "pill-gpu4";
+  const protoCls = m.protoType === "oasp" ? "pill-oasp" : "pill-http";
+  const extraPill = m.pending ? '<span class="pill pill-pending">待测</span>' : "";
+  const isChecked = compareSelected.has(i);
+  const cmpCls = isChecked ? "cmp-toggle checked" : "cmp-toggle";
+
+  return `<th class="th-scheme${pinnedCls}" data-col="${i}" title="点击高亮整列；勾选「对比」可进入 2–4 方案并排对比">`
+    + `<div class="scheme-name">${escHtml(m.name)}</div>`
+    + `<div class="scheme-sub">${escHtml(m.sub)}</div>`
+    + `<div class="scheme-pills"><span class="pill ${gpuCls}">${escHtml(m.gpu)}</span><span class="pill ${protoCls}">${escHtml(m.proto)}</span>${extraPill}</div>`
+    + `<label class="${cmpCls}" data-cmp-col="${i}"><input type="checkbox" ${isChecked ? "checked" : ""} /><span>对比</span></label>`
+    + `</th>`;
+}
+
+function bindSchemeHeaderEvents(tableEl) {
+  tableEl.querySelectorAll("label[data-cmp-col]").forEach(lb => {
+    lb.addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
+    const cb = lb.querySelector("input");
+    cb.addEventListener("change", (e) => {
+      e.stopPropagation();
+      const idx = parseInt(lb.dataset.cmpCol, 10);
+      toggleCompareScheme(idx);
+    });
+  });
+  tableEl.querySelectorAll("th.th-scheme").forEach(th => {
+    th.addEventListener("click", () => {
+      const idx = parseInt(th.dataset.col, 10);
+      pinnedCol = pinnedCol === idx ? -1 : idx;
+      renderSummaryTable();
+      renderTable();
+    });
+  });
+}
+
+function renderCompareStrip() {
+  const el = document.getElementById("compareStrip");
+  const selectedArr = Array.from(compareSelected).sort((a, b) => a - b);
+  el.className = "compare-strip" + (compareMode ? " active" : "");
+
+  let htmlStr = "";
+  if (compareMode) {
+    htmlStr += `<span class="compare-label">并排对比模式 · 已选 ${selectedArr.length} 套方案</span>`;
+    htmlStr += '<div class="compare-chips">';
+    selectedArr.forEach(idx => {
+      const m = SCHEME_META[idx];
+      htmlStr += `<span class="cmp-chip">${escHtml(m.shortName)}<button type="button" data-rm-cmp="${idx}" title="移除">×</button></span>`;
+    });
+    htmlStr += '</div>';
+    htmlStr += `<button id="exitCompareBtn" class="btn btn-sm" type="button">退出对比（恢复全部 ${cols.length} 套）</button>`;
+  } else {
+    htmlStr += `<span class="compare-label">方案并排对比（2–4 套）</span>`;
+    if (selectedArr.length === 0) {
+      htmlStr += `<span class="compare-hint">勾选任意列头「对比」复选框，或使用右侧快捷组合</span>`;
+    } else {
+      htmlStr += '<div class="compare-chips">';
+      selectedArr.forEach(idx => {
+        const m = SCHEME_META[idx];
+        htmlStr += `<span class="cmp-chip">${escHtml(m.shortName)}<button type="button" data-rm-cmp="${idx}" title="移除">×</button></span>`;
+      });
+      htmlStr += '</div>';
+      const canEnter = selectedArr.length >= 2 && selectedArr.length <= 4;
+      htmlStr += `<button id="enterCompareBtn" class="btn btn-sm btn-primary" type="button" ${canEnter ? "" : "disabled"}>进入并排对比 (${selectedArr.length}/4)</button>`;
+      htmlStr += `<button id="clearCompareBtn" class="btn btn-sm" type="button">清空</button>`;
+    }
+  }
+
+  if (compareWarnText) {
+    htmlStr += `<span class="compare-warn">${escHtml(compareWarnText)}</span>`;
+  }
+
+  htmlStr += '<div class="compare-presets"><span class="compare-hint">快捷对比：</span>';
+  COMPARE_PRESETS.forEach((p, idx) => {
+    htmlStr += `<button class="preset-btn" type="button" data-cmp-preset="${idx}">${escHtml(p.label)}</button>`;
+  });
+  htmlStr += '</div>';
+
+  el.innerHTML = htmlStr;
+
+  el.querySelectorAll("button[data-rm-cmp]").forEach(btn => {
+    btn.addEventListener("click", () => toggleCompareScheme(parseInt(btn.dataset.rmCmp, 10)));
+  });
+  const enterBtn = document.getElementById("enterCompareBtn");
+  if (enterBtn) enterBtn.addEventListener("click", () => enterCompareMode());
+  const exitBtn = document.getElementById("exitCompareBtn");
+  if (exitBtn) exitBtn.addEventListener("click", exitCompareMode);
+  const clearBtn = document.getElementById("clearCompareBtn");
+  if (clearBtn) clearBtn.addEventListener("click", clearCompareSelection);
+  el.querySelectorAll("button[data-cmp-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const p = COMPARE_PRESETS[parseInt(btn.dataset.cmpPreset, 10)];
+      enterCompareMode(p.cols);
+    });
+  });
+}
+
+function jumpToDetailRow(tabId, rowId) {
+  activeTab = tabId || "all";
+  document.getElementById("q").value = "";
+  const measuredToggle = document.getElementById("measuredOnly");
+  if (measuredToggle.checked && data.rows[rowId] && !isRowMeasured(data.rows[rowId].values)) {
+    measuredToggle.checked = false;
+  }
+  renderTabs();
+  renderTable();
+  const tr = document.querySelector(`#tbl tr[data-row-id="${rowId}"]`);
+  if (tr) {
+    tr.scrollIntoView({ behavior: "smooth", block: "center" });
+    tr.classList.add("flash");
+    setTimeout(() => tr.classList.remove("flash"), 1400);
+  }
+}
+
+function renderSummaryTable() {
+  const activeIdx = getActiveColIndices();
+  const tbl = document.getElementById("summaryTbl");
+  tbl.className = "summary-tbl" + (compareMode ? " compare-active" : "");
+
+  let h = '<thead><tr class="scheme-row">';
+  h += '<th class="th-metric">核心代表指标</th><th class="th-dir">方向 / 满分</th>';
+  activeIdx.forEach(i => { h += renderSchemeHeaderCell(i); });
+  h += '</tr></thead><tbody>';
+
+  SUMMARY_ROWS.forEach(item => {
+    const rdef = rowDefMap.get(item.rowId);
+    if (!rdef || !data.rows[item.rowId]) return;
+    h += `<tr class="sum-row" data-jump-tab="${escHtml(item.jumpTab)}" data-jump-row="${escHtml(item.jumpRow)}">`;
+    h += `<td class="td-metric"><div class="sum-metric-cell"><div class="sum-metric-left"><span class="sum-cat">${escHtml(item.cat)}</span><span class="sum-name">${escHtml(item.label)}</span></div><span class="sum-jump" title="跳转至完整细项">细项 ↗</span></div></td>`;
+    h += `<td class="td-dir">${escHtml(rdef.full_mark)}</td>`;
+    activeIdx.forEach(i => { h += renderValueCell(item.rowId, i); });
+    h += '</tr>';
+  });
+
+  h += '</tbody>';
+  tbl.innerHTML = h;
+  bindSchemeHeaderEvents(tbl);
+
+  tbl.querySelectorAll("tr.sum-row").forEach(tr => {
+    tr.addEventListener("click", () => {
+      jumpToDetailRow(tr.dataset.jumpTab, tr.dataset.jumpRow);
+    });
+  });
+}
+
 function renderTabs() {
   const bar = document.getElementById("tabsBar");
   bar.innerHTML = "";
@@ -1340,7 +1883,6 @@ function renderTabs() {
   });
 }
 
-// Build Column Selector Chips
 function renderColChips() {
   const box = document.getElementById("colChips");
   box.innerHTML = "";
@@ -1353,8 +1895,9 @@ function renderColChips() {
     cb.checked = visibleCols[idx];
     cb.addEventListener("change", () => {
       visibleCols[idx] = cb.checked;
+      if (compareMode) compareMode = false;
       updateColBtnLabel();
-      renderTable();
+      renderAll();
     });
     lb.appendChild(cb);
     lb.appendChild(document.createTextNode(`${m.name} · ${m.sub} (${m.gpu} ${m.proto})`));
@@ -1364,58 +1907,20 @@ function renderColChips() {
 }
 
 function updateColBtnLabel() {
-  const n = visibleCols.filter(Boolean).length;
-  document.getElementById("colBtnLabel").textContent = `筛选方案 (${n}/${cols.length})`;
+  const n = getActiveColIndices().length;
+  document.getElementById("colBtnLabel").textContent = compareMode
+    ? `并排对比 (${n}/${cols.length})`
+    : `筛选方案 (${n}/${cols.length})`;
 }
-
-document.querySelectorAll(".preset-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const p = btn.dataset.preset;
-    SCHEME_META.forEach((m, idx) => {
-      if (p === "all") visibleCols[idx] = true;
-      else if (p === "4gpu") visibleCols[idx] = m.gpu === "4卡";
-      else if (p === "8gpu") visibleCols[idx] = m.gpu === "8卡";
-      else if (p === "http") visibleCols[idx] = m.protoType === "http";
-      else if (p === "oasp") visibleCols[idx] = m.protoType === "oasp";
-    });
-    renderColChips();
-    renderTable();
-  });
-});
-
-document.getElementById("toggleCols").addEventListener("click", () => {
-  document.getElementById("colPanel").classList.toggle("hidden");
-});
-document.getElementById("q").addEventListener("input", renderTable);
-document.getElementById("measuredOnly").addEventListener("change", renderTable);
-
-// KPI card click -> jump to exact row
-document.querySelectorAll(".kpi-card[data-jump-row]").forEach(card => {
-  card.addEventListener("click", () => {
-    const tab = card.dataset.jumpTab;
-    const rid = card.dataset.jumpRow;
-    activeTab = tab;
-    document.getElementById("q").value = "";
-    renderTabs();
-    renderTable();
-    const tr = document.querySelector(`tr[data-row-id="${rid}"]`);
-    if (tr) {
-      tr.scrollIntoView({ behavior: "smooth", block: "center" });
-      tr.classList.add("flash");
-      setTimeout(() => tr.classList.remove("flash"), 1400);
-    }
-  });
-});
 
 function renderTable() {
   const q = document.getElementById("q").value.trim().toLowerCase();
   const measuredOnly = document.getElementById("measuredOnly").checked;
-  const activeIdx = cols.map((_, i) => i).filter(i => visibleCols[i]);
+  const activeIdx = getActiveColIndices();
   const totalCols = 2 + activeIdx.length;
   const currentTabObj = TABS.find(t => t.id === activeTab);
   const allowedSecs = currentTabObj && currentTabObj.sections ? new Set(currentTabObj.sections) : null;
 
-  // Build group header spans dynamically based on visible columns
   const grpSpans = [];
   activeIdx.forEach(i => {
     const gid = SCHEME_META[i].group;
@@ -1426,8 +1931,11 @@ function renderTable() {
     }
   });
 
+  const tbl = document.getElementById("tbl");
+  tbl.className = "main-tbl" + (compareMode ? " compare-active" : "");
+
   let h = '<thead>';
-  h += '<tr class="grp-row"><th class="grp-metric" colspan="2">评测指标体系（Append-Only · 82 行）</th>';
+  h += `<tr class="grp-row"><th class="grp-metric" colspan="2">评测指标（${totalAllRows} 项）</th>`;
   grpSpans.forEach(g => {
     const info = GROUP_INFO[g.gid];
     h += `<th class="${info.cls}" colspan="${g.count}">${escHtml(info.label)}</th>`;
@@ -1435,18 +1943,7 @@ function renderTable() {
   h += '</tr>';
 
   h += '<tr class="scheme-row"><th class="th-metric">指标名称</th><th class="th-dir">方向 / 满分</th>';
-  activeIdx.forEach(i => {
-    const m = SCHEME_META[i];
-    const pinnedCls = pinnedCol === i ? " col-pinned" : "";
-    const gpuCls = m.gpu === "8卡" ? "pill-gpu8" : "pill-gpu4";
-    const protoCls = m.protoType === "oasp" ? "pill-oasp" : "pill-http";
-    const extraPill = m.pending ? '<span class="pill pill-pending">待测</span>' : "";
-    h += `<th class="th-scheme${pinnedCls}" data-col="${i}" title="点击高亮/取消高亮此方案列">`;
-    h += `<div class="scheme-name">${escHtml(m.name)}</div>`;
-    h += `<div class="scheme-sub">${escHtml(m.sub)}</div>`;
-    h += `<div class="scheme-pills"><span class="pill ${gpuCls}">${escHtml(m.gpu)}</span><span class="pill ${protoCls}">${escHtml(m.proto)}</span>${extraPill}</div>`;
-    h += '</th>';
-  });
+  activeIdx.forEach(i => { h += renderSchemeHeaderCell(i); });
   h += '</tr></thead><tbody>';
 
   let shownRows = 0;
@@ -1468,35 +1965,11 @@ function renderTable() {
 
     matched.forEach(r => {
       shownRows++;
-      const rd = data.rows[r.row_id];
-      const ana = ROW_ANALYTICS[r.row_id];
       const rowCls = ["data-row", r.highlight ? "hi" : "", r.subrow ? "sub" : "", r.compact ? "compact" : ""].filter(Boolean).join(" ");
       h += `<tr class="${rowCls}" data-row-id="${escHtml(r.row_id)}">`;
       h += `<td class="td-metric">${escHtml(r.label)}</td>`;
       h += `<td class="td-dir">${escHtml(r.full_mark)}</td>`;
-
-      activeIdx.forEach(i => {
-        const raw = rd.values[i];
-        const medal = ana.medals[i];
-        const bar = ana.bars[i];
-        const clsList = ["td-val"];
-        if (medal === 1) clsList.push("rank-1");
-        else if (medal === "sub1") clsList.push("rank-sub-best");
-        if (pinnedCol === i) clsList.push("col-pinned");
-
-        const valHtml = formatCellMarkup(raw, medal);
-        let barHtml = "";
-        if (bar && bar.pct > 0) {
-          let bCls = "bar-fill";
-          if (bar.neg) bCls += " b-neg";
-          else if (medal === 1) bCls += " b-r1";
-          else if (medal === 2) bCls += " b-r2";
-          else if (medal === 3) bCls += " b-r3";
-          else if (medal === "sub1") bCls += " b-sub";
-          barHtml = `<div class="bar-track"><div class="${bCls}" style="width:${bar.pct}%"></div></div>`;
-        }
-        h += `<td class="${clsList.join(" ")}"><div class="cell-inner"><div class="cell-val-line">${valHtml}</div>${barHtml}</div></td>`;
-      });
+      activeIdx.forEach(i => { h += renderValueCell(r.row_id, i); });
       h += "</tr>";
     });
   });
@@ -1506,22 +1979,64 @@ function renderTable() {
   }
 
   h += "</tbody>";
-  const tbl = document.getElementById("tbl");
   tbl.innerHTML = h;
+  bindSchemeHeaderEvents(tbl);
 
-  tbl.querySelectorAll("th.th-scheme").forEach(th => {
-    th.addEventListener("click", () => {
-      const idx = parseInt(th.dataset.col, 10);
-      pinnedCol = pinnedCol === idx ? -1 : idx;
-      renderTable();
-    });
-  });
-
-  document.getElementById("stats").textContent = `显示 ${shownRows} / ${totalAllRows} 行 · ${activeIdx.length} / ${cols.length} 套方案`;
+  const modeTag = compareMode ? "并排对比 · " : "";
+  document.getElementById("stats").textContent = `${modeTag}显示 ${shownRows} / ${totalAllRows} 行 · ${activeIdx.length} / ${cols.length} 套方案`;
 }
 
+function renderAll() {
+  updateColBtnLabel();
+  renderCompareStrip();
+  renderSummaryTable();
+  renderTable();
+}
+
+// Presets for column filter panel
+document.querySelectorAll("#colPanel .preset-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const p = btn.dataset.preset;
+    compareMode = false;
+    SCHEME_META.forEach((m, idx) => {
+      if (p === "all") visibleCols[idx] = true;
+      else if (p === "4gpu") visibleCols[idx] = m.gpu === "4卡";
+      else if (p === "8gpu") visibleCols[idx] = m.gpu === "8卡";
+      else if (p === "http") visibleCols[idx] = m.protoType === "http";
+      else if (p === "oasp") visibleCols[idx] = m.protoType === "oasp";
+    });
+    renderColChips();
+    renderAll();
+  });
+});
+
+document.getElementById("toggleCols").addEventListener("click", () => {
+  document.getElementById("colPanel").classList.toggle("hidden");
+});
+document.getElementById("q").addEventListener("input", renderTable);
+document.getElementById("measuredOnly").addEventListener("change", renderTable);
+
+// Summary card controls
+document.getElementById("toggleSummaryBtn").addEventListener("click", () => {
+  const body = document.getElementById("summaryBody");
+  const btn = document.getElementById("toggleSummaryBtn");
+  const collapsed = body.classList.toggle("collapsed");
+  btn.textContent = collapsed ? "展开总览" : "收起总览";
+  btn.setAttribute("aria-expanded", String(!collapsed));
+});
+document.getElementById("jumpFullBtn").addEventListener("click", () => {
+  document.getElementById("fullTableAnchor").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+// KPI card click -> jump to exact row
+document.querySelectorAll(".kpi-card[data-jump-row]").forEach(card => {
+  card.addEventListener("click", () => {
+    jumpToDetailRow(card.dataset.jumpTab, card.dataset.jumpRow);
+  });
+});
+
 function doExportCsv() {
-  const activeIdx = cols.map((_, i) => i).filter(i => visibleCols[i]);
+  const activeIdx = getActiveColIndices();
   const lines = [["板块", "指标", "方向/满分", ...activeIdx.map(i => cols[i].header.replace(/\n/g, " "))]];
   schema.sections.forEach(sec => {
     sec.rows.forEach(r => {
@@ -1544,7 +2059,22 @@ document.getElementById("footList").innerHTML = footnotes.map(f => `<li>${escHtm
 
 renderTabs();
 renderColChips();
-renderTable();
+
+// Optional shareable compare link (?compare=0,3,8,10)
+try {
+  const params = new URLSearchParams(window.location.search);
+  const cmpParam = params.get("compare");
+  if (cmpParam) {
+    const idxs = cmpParam.split(",").map(x => parseInt(x.trim(), 10)).filter(n => Number.isInteger(n) && n >= 0 && n < cols.length);
+    const uniq = Array.from(new Set(idxs)).slice(0, 4);
+    if (uniq.length >= 2) {
+      uniq.forEach(i => compareSelected.add(i));
+      compareMode = true;
+    }
+  }
+} catch (_) {}
+
+renderAll();
 </script>
 </body>
 </html>
