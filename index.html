@@ -438,6 +438,56 @@
   .radar-axis-label:hover { fill: #2563eb; text-decoration: underline; }
   .radar-axis-sub { font-size: 10px; fill: #9ca3af; }
 
+  .bar-panel {
+    flex: 1 1 320px;
+    max-width: 440px;
+    min-width: 260px;
+  }
+  .bar-panel-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .bar-item {
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: background 0.12s;
+  }
+  .bar-item:hover { background: #f3f4f6; }
+  .bar-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .bar-label { color: var(--text); font-weight: 500; }
+  .bar-val { color: #2563eb; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bar-track {
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #10b981);
+    border-radius: 4px;
+  }
+  .bar-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
   @media (max-width: 768px) {
     body { padding: 0; font-size: 12px; }
     .page { padding: 10px 8px 28px; }
@@ -540,13 +590,13 @@
       <div style="text-align:center;font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;">七维度综合总览</div>
       <svg id="radar-svg" width="360" height="295" viewBox="0 0 380 310" aria-label="七维度总览雷达图"></svg>
     </div>
-    <div class="radar-svg-box">
-      <div style="text-align:center;font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;">多分支长上下文与弱网专项（6 维）</div>
-      <svg id="radar-oasp-svg" width="360" height="295" viewBox="0 0 380 310" aria-label="多分支长上下文与弱网专项雷达图"></svg>
+    <div class="bar-panel">
+      <div class="bar-panel-title">OASP 关键场景实测加速倍数（同引擎对照）</div>
+      <div class="bar-list" id="oasp-bar-list"></div>
     </div>
     <div class="radar-meta">
-      <h2>多边形总览（Overview）</h2>
-      <div>左图按七大板块综合计分，右图聚焦多分支长上下文与弱网 6 项指标（均按已实测相对比值线性计分 0–100）。点击轴标签跳转对应板块或指标行，勾选表头切换方案。</div>
+      <h2>总览图例（Overview）</h2>
+      <div>左图按七大板块综合计分（0–100），右图由下表实时计算同引擎 OASP 相对 OpenAI 标准的加速/省流倍数。点击任意维度或条目可跳转对应行。</div>
       <div class="radar-legend" id="radar-legend"></div>
     </div>
   </div>
@@ -929,108 +979,56 @@ function jumpSection(sid) {
     renderOaspRadar(cols);
   }
 
-  const OASP_AXES = [
-    { label: '700K×128 (2M)', match: '700K×128 分支耗时 (2 Mbps)' },
-    { label: '700K×128 (10M)', match: '700K×128 分支耗时 (10 Mbps)' },
-    { label: '700K×128 (100M)', match: '700K×128 分支耗时 (100 Mbps)' },
-    { label: '128K×128 并发', match: '128K×128 分支会话耗时' },
-    { label: '700K 第2轮首字', match: '700K 第 2 轮首字延迟' },
-    { label: '窄带上行字节', match: '窄带传输字节与省流率' }
+  const OASP_BAR_ITEMS = [
+    { label: '700K 上下文 · 128 路分支（2 Mbps 弱网）', match: '700K×128 分支耗时 (2 Mbps)', unit: 's' },
+    { label: '700K 上下文 · 128 路分支（10 Mbps 中网）', match: '700K×128 分支耗时 (10 Mbps)', unit: 's' },
+    { label: '700K 长对话续聊 · 第 2 轮首字延迟', match: '700K 第 2 轮首字延迟', unit: 's' },
+    { label: '128K 上下文 · 128 路并发分支（10 Mbps）', match: '128K×128 分支会话耗时', unit: 's' },
+    { label: '弱网单轮上行传输字节（省流）', match: '窄带传输字节与省流率', unit: 'MB' }
   ];
 
-  function renderOaspRadar(cols) {
-    const svg = document.getElementById('radar-oasp-svg');
-    if (!svg) return;
+  function renderOaspRadar() {
+    const box = document.getElementById('oasp-bar-list');
+    if (!box) return;
     const allRows = Array.from(document.querySelectorAll('tbody tr.metric-row'));
-    const matchedRows = OASP_AXES.map(ax =>
-      allRows.find(tr => {
-        const nameEl = tr.querySelector('.m-name, .sticky-col');
-        return nameEl && nameEl.textContent.includes(ax.match);
-      }) || null
-    );
-
-    const scores = {};
-    cols.forEach(c => { scores[c] = new Array(OASP_AXES.length).fill(null); });
-    const axisHasData = new Array(OASP_AXES.length).fill(false);
-
-    OASP_AXES.forEach((ax, i) => {
-      const tr = matchedRows[i];
+    const entries = [];
+    OASP_BAR_ITEMS.forEach(item => {
+      const tr = allRows.find(r => {
+        const el = r.querySelector('.m-name, .sticky-col');
+        return el && el.textContent.includes(item.match);
+      });
       if (!tr) return;
       const tds = tr.querySelectorAll('td');
-      const vals = {};
-      cols.forEach(c => {
-        const td = tds[c + 2];
-        if (!td) return;
-        const raw = td.textContent.trim();
-        if (!raw || raw === '—' || raw === '-' || raw.includes('待测') || raw.includes('OOM')) return;
-        const m = raw.replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
-        if (m) {
-          const num = parseFloat(m[0]);
-          if (num > 0) vals[c] = num;
-        }
-      });
-      const validNums = Object.values(vals);
-      if (validNums.length < 2) return;
-      axisHasData[i] = true;
-      const best = Math.min(...validNums);
-      cols.forEach(c => {
-        if (vals[c] !== undefined) {
-          scores[c][i] = Math.round(Math.min(100, (best / vals[c]) * 100));
-        }
-      });
+      const raw0 = tds[2] ? tds[2].textContent.trim() : '';
+      const raw3 = tds[5] ? tds[5].textContent.trim() : '';
+      const m0 = raw0.replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+      const m3 = raw3.replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+      if (!m0 || !m3) return;
+      const v0 = parseFloat(m0[0]), v3 = parseFloat(m3[0]);
+      if (!(v0 > 0 && v3 > 0)) return;
+      entries.push({ item, tr, v0, v3, ratio: v0 / v3 });
     });
-
-    const cx = 190, cy = 158, R = 104, N = OASP_AXES.length;
-    const angle = i => -Math.PI / 2 + (2 * Math.PI * i) / N;
-    const pt = (i, r) => [cx + r * Math.cos(angle(i)), cy + r * Math.sin(angle(i))];
-
-    let html = '';
-    [0.25, 0.5, 0.75, 1].forEach(lvl => {
-      const pts = OASP_AXES.map((_, i) => pt(i, R * lvl).map(v => v.toFixed(1)).join(',')).join(' ');
-      html += `<polygon points="${pts}" fill="none" stroke="#e5e7eb" stroke-width="1"/>`;
-    });
-
-    OASP_AXES.forEach((ax, i) => {
-      const [x2, y2] = pt(i, R);
-      const dash = axisHasData[i] ? '' : ' stroke-dasharray="3,3"';
-      const stroke = axisHasData[i] ? '#d1d5db' : '#e5e7eb';
-      html += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-width="1"${dash}/>`;
-      const [lx, ly] = pt(i, R + 22);
-      const anchor = Math.abs(lx - cx) < 12 ? 'middle' : (lx > cx ? 'start' : 'end');
-      const fillStyle = axisHasData[i] ? '' : ' style="fill:#9ca3af"';
-      html += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" class="radar-axis-label" data-oasp-idx="${i}"${fillStyle}>${ax.label}</text>`;
-    });
-
-    cols.forEach((c, idx) => {
-      const color = COLORS[idx % COLORS.length];
-      const sc = scores[c];
-      const validPts = [];
-      sc.forEach((v, i) => {
-        if (v !== null) validPts.push({ i, v, xy: pt(i, R * (v / 100)) });
-      });
-      if (validPts.length === N) {
-        const polyPts = validPts.map(p => p.xy.map(n => n.toFixed(1)).join(',')).join(' ');
-        html += `<polygon points="${polyPts}" fill="${color}" fill-opacity="0.14" stroke="none"/>`;
-      }
-      for (let i = 0; i < N; i++) {
-        const j = (i + 1) % N;
-        if (sc[i] !== null && sc[j] !== null) {
-          const [x1, y1] = pt(i, R * (sc[i] / 100));
-          const [x2, y2] = pt(j, R * (sc[j] / 100));
-          html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${color}" stroke-width="2"/>`;
-        }
-      }
-      validPts.forEach(p => {
-        const [px, py] = p.xy;
-        html += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.5" fill="${color}" stroke="#ffffff" stroke-width="1"><title>${getPlanName(c)} · ${OASP_AXES[p.i].label}: ${p.v}/100</title></circle>`;
-      });
-    });
-
-    svg.innerHTML = html;
-    svg.querySelectorAll('.radar-axis-label[data-oasp-idx]').forEach(el => {
+    if (!entries.length) {
+      box.innerHTML = '<div style="font-size:12px;color:var(--muted);">暂无可比实测数据</div>';
+      return;
+    }
+    const maxLog = Math.max(...entries.map(e => Math.log10(e.ratio + 1)));
+    box.innerHTML = entries.map((e, idx) => {
+      const pct = Math.max(12, Math.round((Math.log10(e.ratio + 1) / maxLog) * 100));
+      const ratioStr = e.ratio >= 10 ? e.ratio.toFixed(1) + '×' : e.ratio.toFixed(2) + '×';
+      return `<div class="bar-item" data-bar-idx="${idx}">
+        <div class="bar-row-top">
+          <span class="bar-label">${e.item.label}</span>
+          <span class="bar-val">${ratioStr}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <div class="bar-sub">OpenAI标准 ${e.v0} ${e.item.unit} → OASP ${e.v3} ${e.item.unit}</div>
+      </div>`;
+    }).join('');
+    box.querySelectorAll('.bar-item').forEach(el => {
       el.addEventListener('click', () => {
-        const tr = matchedRows[parseInt(el.dataset.oaspIdx, 10)];
-        if (tr) tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const ent = entries[parseInt(el.dataset.barIdx, 10)];
+        if (ent && ent.tr) ent.tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
     });
   }
