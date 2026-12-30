@@ -503,7 +503,7 @@
   <header class="topbar">
     <div>
       <h1>GAAC Official Benchmark</h1>
-      <div class="meta">DeepSeek-V4.1-Flash · RTX PRO 6000 SM120 · 16 套方案 · 默认展示 30 项核心指标（可一键切换全部 109 项） · 上层统一 Octos 质量基线 · 悬停看简介，点击跳手册</div>
+      <div class="meta">DeepSeek-V4.1-Flash · RTX PRO 6000 SM120 · 16 套方案 · 核心视图仅展示有区分度的指标，完整结果见全部视图（109 项，含无提升与不占优项） · 上层统一 Octos 质量基线</div>
     </div>
     <div class="top-actions">
       <a class="dl-link" href="./metrics.html#protocol-primer" style="margin-right:10px;">OpenAI 标准与 OASP 原理说明</a> · <a class="top-link" href="./metrics.html" target="_blank" rel="noopener">指标方法与说明手册 ↗</a>
@@ -531,7 +531,7 @@
     <nav class="nav-pills" aria-label="章节导航"><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-overview')">总览</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-quality')">一、质量</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-compute')">二、基础算力</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-trace')">三、Trace 回放</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-oasp-kv')">四、OASP与KV</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-network')">五、弱网带宽</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-multimodal')">六、多模态</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-security')">七、安全</a></nav>
     <div class="view-switch" role="group" aria-label="视图切换">
       <button type="button" id="btnViewCore" class="view-btn active" onclick="setViewMode('core')">核心精选 (30 项)</button>
-      <button type="button" id="btnViewAll" class="view-btn" onclick="setViewMode('all')">完整全部 (109 项)</button>
+      <button type="button" id="btnViewAll" class="view-btn" onclick="setViewMode('all')">显示全部 109 项（含无提升与不占优项）</button>
     </div>
     <div class="scroll-hint">← 表格较宽，可左右滑动查看全部 16 套方案 →</div>
   </div>
