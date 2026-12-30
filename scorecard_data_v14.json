@@ -30,7 +30,7 @@
       {
         "col": 0,
         "name": "Flare OpenAI标准 · 4卡",
-        "filled_all": 75,
+        "filled_all": 76,
         "total_all": 124,
         "filled_core": 30,
         "total_core": 39
@@ -54,7 +54,7 @@
       {
         "col": 3,
         "name": "Flare OASP · 4卡",
-        "filled_all": 74,
+        "filled_all": 75,
         "total_all": 124,
         "filled_core": 32,
         "total_core": 39
@@ -1840,10 +1840,10 @@
       "unit": "tok/s ↑",
       "core": false,
       "values": [
+        "128 路 88.1 / 256 路 315.9 tok/s（12-28/29 实测，引擎 a3c4d9c7 同引擎 OpenAI H1 臂（每请求 Zstd + 长连接 + 前缀缓存），并发 64、两轮 256 请求、3 轮中位数，含根上下文建立的整段会话聚合 output_tok_s：128 路为 10 Mbps/100 ms 档 88.09 tok/s（同条件 H0 全量重传 25.62、Flare OASP 400.83），256 路为 100 Mbps/20 ms 档 315.95 tok/s（同条件 H0 175.36、Flare OASP 404.23）；两档网络条件不同不可连成曲线，64 路同条件缺测[4]）",
         "待测",
         "待测",
-        "待测",
-        "待测",
+        "128 路 400.8 / 256 路 404.2 tok/s（12-28/29 实测，引擎 a3c4d9c7 Flare OASP，并发 64、两轮 256 请求、3 轮中位数，含根上下文建立的整段会话聚合 output_tok_s：128 路为 10 Mbps/100 ms 档 400.83 tok/s（同条件 OpenAI H1 88.09、H0 全量重传 25.62），256 路为 100 Mbps/20 ms 档 404.23 tok/s（同条件 OpenAI H1 315.95、H0 175.36）；两档网络条件不同不可连成曲线，64 路同条件缺测[4]）",
         "待测",
         "待测",
         "待测",
