@@ -496,22 +496,6 @@
     </div>
   </header>
 
-
-  <div class="stage-strip">
-    <div class="stage-card">
-      <div class="stage-card-title">① 引擎层（OpenAI 标准接口 · 4 卡，SGLang / Flare）</div>
-      Trace C=64 输出吞吐 <b>420.5 / 1,064.1 tok/s</b>；单路解码 <b>106 / 480 tok/s</b>；1M 长上下文冷启动 <b>OOM / 16.8 s</b>；恢复首字 <b>149.4 / 91.2 ms</b>。
-    </div>
-    <div class="stage-card accent">
-      <div class="stage-card-title">② 多分支长上下文、弱网与多模态（Flare H1 / Flare+OASP）</div>
-      700K×128 分支 2/10/100 Mbps <b>703.0/23.4 · 152.5/21.6 · 31.2/21.4 s</b>；128K×128 分支 <b>30.5/6.71 s</b>；700K 第 2 轮首字 <b>0.73/0.16 s</b>；窄带上行 <b>1.28/0.64 MB</b>；控制面 <b>122.37 µs</b>、干扰 KV 保留 <b>99.99%</b>；OminiX-DS4F-Cuda 8 卡五模态 <b>19.17 s</b>、30K 冲刷恢复首字 <b>154.7 ms</b>。
-    </div>
-    <div class="stage-card">
-      <div class="stage-card-title">③ 单分支、短输入与高负载场景（4 卡，Flare H1 / Flare+OASP）</div>
-      Trace C=64 <b>1,064 / 1,025 tok/s</b>；单分支 128K（10 Mbps）<b>3.03 / 3.22 s</b>；700K 首轮首字 <b>12.8 / 13.5 s</b>；512 tok 短输入 <b>0.07 / 0.13 s</b>；8K 短上下文 <b>0.60 / 0.97 s</b>；低复用 <b>1.21 / 2.26 s</b>；显存超额（1.2×）<b>799.7 / 1,157.2 s</b>。详见 <a href="./metrics.html#gpu2-detail-appendix" target="_blank" rel="noopener">附表 A/B</a>。
-    </div>
-  </div>
-
   <div class="toolbar">
     <nav class="nav-pills" aria-label="章节导航"><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-overview')">总览</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-quality')">一、质量</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-compute')">二、基础算力</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-trace')">三、Trace 回放</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-oasp-kv')">四、OASP与KV</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-network')">五、弱网带宽</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-multimodal')">六、多模态</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-security')">七、安全</a></nav>
     <div class="view-switch" role="group" aria-label="视图切换">
