@@ -449,7 +449,7 @@
     .nav-pill { flex: 0 0 auto; font-size: 11.5px; padding: 4px 8px; }
     .radar-wrap { padding: 10px 10px; gap: 12px; }
     .radar-svg-box { width: 100%; max-width: 320px; margin: 0 auto; }
-    #radar-svg { width: 100%; height: auto; display: block; }
+    #radar-svg, #radar-oasp-svg { width: 100%; height: auto; display: block; }
     .radar-meta { max-width: 100%; font-size: 12px; }
     .table-wrap { -webkit-overflow-scrolling: touch; }
     th, td { padding: 6px 6px; font-size: 11.5px; }
@@ -536,10 +536,17 @@
   </div>
 
   <div class="radar-wrap" id="radar-overview">
-    <div class="radar-svg-box"><svg id="radar-svg" width="380" height="310" viewBox="0 0 380 310" aria-label="七维度总览雷达图"></svg></div>
+    <div class="radar-svg-box">
+      <div style="text-align:center;font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;">七维度综合总览</div>
+      <svg id="radar-svg" width="360" height="295" viewBox="0 0 380 310" aria-label="七维度总览雷达图"></svg>
+    </div>
+    <div class="radar-svg-box">
+      <div style="text-align:center;font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;">多分支长上下文与弱网专项（6 维）</div>
+      <svg id="radar-oasp-svg" width="360" height="295" viewBox="0 0 380 310" aria-label="多分支长上下文与弱网专项雷达图"></svg>
+    </div>
     <div class="radar-meta">
-      <h2>七维度总览（Overview）</h2>
-      <div>按各板块已实测指标相对比值线性计分（0–100，差 &lt;5% 计 100；未测维度不计分）。点击轴标签可跳转板块，勾选表头可切换方案。</div>
+      <h2>多边形总览（Overview）</h2>
+      <div>左图按七大板块综合计分，右图聚焦多分支长上下文与弱网 6 项指标（均按已实测相对比值线性计分 0–100）。点击轴标签跳转对应板块或指标行，勾选表头切换方案。</div>
       <div class="radar-legend" id="radar-legend"></div>
     </div>
   </div>
@@ -918,6 +925,114 @@ function jumpSection(sid) {
       const perAxis = counts[c].map((n, i) => n > 0 ? `${SHORT_AXES[i]}${n}` : null).filter(Boolean).join(' · ');
       return `<div class="radar-leg-item"><span class="radar-dot" style="background:${color}"></span><span>${getPlanName(c)}（${measured}/7 维${perAxis ? '：' + perAxis : ''}）</span></div>`;
     }).join('') + '<div style="font-size:11px;color:#6b7280;margin-top:4px;">括号内为各维度已计分指标数。</div>';
+
+    renderOaspRadar(cols);
+  }
+
+  const OASP_AXES = [
+    { label: '700K×128 (2M)', match: '700K×128 分支耗时 (2 Mbps)' },
+    { label: '700K×128 (10M)', match: '700K×128 分支耗时 (10 Mbps)' },
+    { label: '700K×128 (100M)', match: '700K×128 分支耗时 (100 Mbps)' },
+    { label: '128K×128 并发', match: '128K×128 分支会话耗时' },
+    { label: '700K 第2轮首字', match: '700K 第 2 轮首字延迟' },
+    { label: '窄带上行字节', match: '窄带传输字节与省流率' }
+  ];
+
+  function renderOaspRadar(cols) {
+    const svg = document.getElementById('radar-oasp-svg');
+    if (!svg) return;
+    const allRows = Array.from(document.querySelectorAll('tbody tr.metric-row'));
+    const matchedRows = OASP_AXES.map(ax =>
+      allRows.find(tr => {
+        const nameEl = tr.querySelector('.m-name, .sticky-col');
+        return nameEl && nameEl.textContent.includes(ax.match);
+      }) || null
+    );
+
+    const scores = {};
+    cols.forEach(c => { scores[c] = new Array(OASP_AXES.length).fill(null); });
+    const axisHasData = new Array(OASP_AXES.length).fill(false);
+
+    OASP_AXES.forEach((ax, i) => {
+      const tr = matchedRows[i];
+      if (!tr) return;
+      const tds = tr.querySelectorAll('td');
+      const vals = {};
+      cols.forEach(c => {
+        const td = tds[c + 2];
+        if (!td) return;
+        const raw = td.textContent.trim();
+        if (!raw || raw === '—' || raw === '-' || raw.includes('待测') || raw.includes('OOM')) return;
+        const m = raw.replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+        if (m) {
+          const num = parseFloat(m[0]);
+          if (num > 0) vals[c] = num;
+        }
+      });
+      const validNums = Object.values(vals);
+      if (validNums.length < 2) return;
+      axisHasData[i] = true;
+      const best = Math.min(...validNums);
+      cols.forEach(c => {
+        if (vals[c] !== undefined) {
+          scores[c][i] = Math.round(Math.min(100, (best / vals[c]) * 100));
+        }
+      });
+    });
+
+    const cx = 190, cy = 158, R = 104, N = OASP_AXES.length;
+    const angle = i => -Math.PI / 2 + (2 * Math.PI * i) / N;
+    const pt = (i, r) => [cx + r * Math.cos(angle(i)), cy + r * Math.sin(angle(i))];
+
+    let html = '';
+    [0.25, 0.5, 0.75, 1].forEach(lvl => {
+      const pts = OASP_AXES.map((_, i) => pt(i, R * lvl).map(v => v.toFixed(1)).join(',')).join(' ');
+      html += `<polygon points="${pts}" fill="none" stroke="#e5e7eb" stroke-width="1"/>`;
+    });
+
+    OASP_AXES.forEach((ax, i) => {
+      const [x2, y2] = pt(i, R);
+      const dash = axisHasData[i] ? '' : ' stroke-dasharray="3,3"';
+      const stroke = axisHasData[i] ? '#d1d5db' : '#e5e7eb';
+      html += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-width="1"${dash}/>`;
+      const [lx, ly] = pt(i, R + 22);
+      const anchor = Math.abs(lx - cx) < 12 ? 'middle' : (lx > cx ? 'start' : 'end');
+      const fillStyle = axisHasData[i] ? '' : ' style="fill:#9ca3af"';
+      html += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" class="radar-axis-label" data-oasp-idx="${i}"${fillStyle}>${ax.label}</text>`;
+    });
+
+    cols.forEach((c, idx) => {
+      const color = COLORS[idx % COLORS.length];
+      const sc = scores[c];
+      const validPts = [];
+      sc.forEach((v, i) => {
+        if (v !== null) validPts.push({ i, v, xy: pt(i, R * (v / 100)) });
+      });
+      if (validPts.length === N) {
+        const polyPts = validPts.map(p => p.xy.map(n => n.toFixed(1)).join(',')).join(' ');
+        html += `<polygon points="${polyPts}" fill="${color}" fill-opacity="0.14" stroke="none"/>`;
+      }
+      for (let i = 0; i < N; i++) {
+        const j = (i + 1) % N;
+        if (sc[i] !== null && sc[j] !== null) {
+          const [x1, y1] = pt(i, R * (sc[i] / 100));
+          const [x2, y2] = pt(j, R * (sc[j] / 100));
+          html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${color}" stroke-width="2"/>`;
+        }
+      }
+      validPts.forEach(p => {
+        const [px, py] = p.xy;
+        html += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.5" fill="${color}" stroke="#ffffff" stroke-width="1"><title>${getPlanName(c)} · ${OASP_AXES[p.i].label}: ${p.v}/100</title></circle>`;
+      });
+    });
+
+    svg.innerHTML = html;
+    svg.querySelectorAll('.radar-axis-label[data-oasp-idx]').forEach(el => {
+      el.addEventListener('click', () => {
+        const tr = matchedRows[parseInt(el.dataset.oaspIdx, 10)];
+        if (tr) tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
   }
 
   window.__renderRadar = renderRadar;
