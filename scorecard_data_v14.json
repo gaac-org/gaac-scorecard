@@ -22,7 +22,7 @@
     "SGLang 调优 OASP · 4卡"
   ],
   "coverage": {
-    "rows_with_any_measured_data": 87,
+    "rows_with_any_measured_data": 89,
     "rows_total": 124,
     "core_rows_with_any_measured_data": 39,
     "core_rows_total": 39,
@@ -134,7 +134,7 @@
       {
         "col": 13,
         "name": "gaac-org/gaac-inference-arena OASP-Serve · 4卡",
-        "filled_all": 19,
+        "filled_all": 21,
         "total_all": 124,
         "filled_core": 17,
         "total_core": 39
@@ -2353,7 +2353,7 @@
         "待测",
         "待测",
         "0.57–6.37 / 9.33 / 4.59 ms[6]",
-        "L3 NVMe 裸盘 O_DIRECT 16.54 GB/s 读 / 16.27 GB/s 写（端到端 L2/L3 换入延迟待 Batch 2 Exp D 补齐）",
+        "1,318.3 ms / 16.54 GB/s（Exp D 万路 L3 固态冷池随机唤醒 100×200K=2,000 万 tok：TTFT P50 1,318.3 ms / P95 2,267.0 ms / P99 2,921.2 ms，94.0% < 2s，总耗时 18.87 s，36.79 GB O_DIRECT 读写 100% 字节一致，等效 106 万 tok/s，命中 99.968%，Needle 100/100，唤醒期解码 676.4 tok/s，0 错；裸盘 O_DIRECT 16.54 GB/s 读 / 16.27 GB/s 写，n=1，2026-12-31）",
         "待测",
         "待测"
       ]
@@ -2378,7 +2378,7 @@
         "待测",
         "待测",
         "待测",
-        "待测",
+        "99.968% / 1,318.3 ms（10,000 路 L3 固态冷池 250,000 块 / 117.76 GB，全清 L1+L2 后并发 16 路随机唤醒 100×200K，精确命中 99.968%，TTFT P50 1,318.3 ms / P95 2,267.0 ms，总耗时 18.87 s，Needle 100% (100/100)，0 错，n=1，2026-12-31）",
         "待测",
         "待测"
       ]
@@ -2503,7 +2503,7 @@
         "待测",
         "待测",
         "待测",
-        "待测",
+        "16.54 GB/s 读 · 16.27 GB/s 写 / 1,318.3 ms（L3 NVMe RAID0 裸盘 O_DIRECT 吞吐 + Exp D 36.79 GB 实写 851.15 s 后全清 L1/L2 随机唤醒 18.87 s，含解码端到端等效 1.95 GB/s，TTFT P50 1,318.3 ms / P95 2,267.0 ms，n=1，2026-12-31）",
         "待测",
         "待测"
       ]
