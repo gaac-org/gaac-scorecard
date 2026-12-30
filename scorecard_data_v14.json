@@ -1,8 +1,8 @@
 {
-  "schema_version": "gaac-scorecard-schema/v14.2",
+  "schema_version": "gaac-scorecard-schema/v14.3-preview",
   "generated_at": "2026-12-30",
-  "total_rows": 121,
-  "core_rows": 35,
+  "total_rows": 124,
+  "core_rows": 39,
   "columns": [
     "Flare OpenAI标准 · 4卡",
     "SGLang OpenAI标准 · 4卡",
@@ -22,138 +22,138 @@
     "SGLang 调优 OASP · 4卡"
   ],
   "coverage": {
-    "rows_with_any_measured_data": 80,
-    "rows_total": 121,
-    "core_rows_with_any_measured_data": 35,
-    "core_rows_total": 35,
+    "rows_with_any_measured_data": 84,
+    "rows_total": 124,
+    "core_rows_with_any_measured_data": 39,
+    "core_rows_total": 39,
     "by_column": [
       {
         "col": 0,
         "name": "Flare OpenAI标准 · 4卡",
         "filled_all": 73,
-        "total_all": 121,
+        "total_all": 124,
         "filled_core": 28,
-        "total_core": 35
+        "total_core": 39
       },
       {
         "col": 1,
         "name": "SGLang OpenAI标准 · 4卡",
         "filled_all": 57,
-        "total_all": 121,
+        "total_all": 124,
         "filled_core": 12,
-        "total_core": 35
+        "total_core": 39
       },
       {
         "col": 2,
         "name": "vLLM OpenAI标准 · 4卡",
         "filled_all": 57,
-        "total_all": 121,
+        "total_all": 124,
         "filled_core": 12,
-        "total_core": 35
+        "total_core": 39
       },
       {
         "col": 3,
         "name": "Flare OASP · 4卡",
         "filled_all": 72,
-        "total_all": 121,
+        "total_all": 124,
         "filled_core": 30,
-        "total_core": 35
+        "total_core": 39
       },
       {
         "col": 4,
         "name": "SGLang OASP · 4卡",
         "filled_all": 57,
-        "total_all": 121,
+        "total_all": 124,
         "filled_core": 12,
-        "total_core": 35
+        "total_core": 39
       },
       {
         "col": 5,
         "name": "vLLM OASP · 4卡",
         "filled_all": 57,
-        "total_all": 121,
+        "total_all": 124,
         "filled_core": 12,
-        "total_core": 35
+        "total_core": 39
       },
       {
         "col": 6,
         "name": "SGLang DP4+EP4 OpenAI标准 · 4卡",
         "filled_all": 54,
-        "total_all": 121,
+        "total_all": 124,
         "filled_core": 12,
-        "total_core": 35
+        "total_core": 39
       },
       {
         "col": 7,
         "name": "SGLang DP8+EP8 OpenAI标准 · 8卡",
         "filled_all": 54,
-        "total_all": 121,
+        "total_all": 124,
         "filled_core": 12,
-        "total_core": 35
+        "total_core": 39
       },
       {
         "col": 8,
         "name": "OminiX OpenAI标准 · 8卡",
         "filled_all": 54,
-        "total_all": 121,
+        "total_all": 124,
         "filled_core": 12,
-        "total_core": 35
+        "total_core": 39
       },
       {
         "col": 9,
         "name": "OminiX OASP · 8卡",
         "filled_all": 46,
-        "total_all": 121,
+        "total_all": 124,
         "filled_core": 12,
-        "total_core": 35
+        "total_core": 39
       },
       {
         "col": 10,
         "name": "Flare (C=256) OpenAI标准 · 4卡",
         "filled_all": 53,
-        "total_all": 121,
+        "total_all": 124,
         "filled_core": 12,
-        "total_core": 35
+        "total_core": 39
       },
       {
         "col": 11,
         "name": "gaac-org/gaac-baseline OASP · 4卡",
         "filled_all": 2,
-        "total_all": 121,
+        "total_all": 124,
         "filled_core": 2,
-        "total_core": 35
+        "total_core": 39
       },
       {
         "col": 12,
         "name": "OminiX-ai/OminiX-DS4F-Cuda OASP · 4/8卡",
         "filled_all": 7,
-        "total_all": 121,
+        "total_all": 124,
         "filled_core": 7,
-        "total_core": 35
+        "total_core": 39
       },
       {
         "col": 13,
         "name": "gaac-org/gaac-inference-arena OASP · 4/8卡",
-        "filled_all": 2,
-        "total_all": 121,
-        "filled_core": 2,
-        "total_core": 35
+        "filled_all": 6,
+        "total_all": 124,
+        "filled_core": 6,
+        "total_core": 39
       },
       {
         "col": 14,
         "name": "Flare 调优 OASP · 4卡",
         "filled_all": 1,
-        "total_all": 121,
+        "total_all": 124,
         "filled_core": 1,
-        "total_core": 35
+        "total_core": 39
       },
       {
         "col": 15,
         "name": "SGLang 调优 OASP · 4卡",
         "filled_all": 1,
-        "total_all": 121,
+        "total_all": 124,
         "filled_core": 1,
-        "total_core": 35
+        "total_core": 39
       }
     ]
   },
@@ -1859,6 +1859,31 @@
       ]
     },
     {
+      "row_id": "oasp-ramp-512",
+      "section": "sec-oasp-kv",
+      "name": "512 路加压长文档吞吐",
+      "unit": "tok/s ↑",
+      "core": true,
+      "values": [
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "530.8 tok/s（0 拒单，1,629 轮，100% 准；对 SGLang 4.15× / 4.2× 轮数）[7]",
+        "待测",
+        "待测"
+      ]
+    },
+    {
       "row_id": "oasp-diff-bytes",
       "section": "sec-oasp-kv",
       "name": "纯增量 Diff 传输量",
@@ -2559,6 +2584,31 @@
       ]
     },
     {
+      "row_id": "kv-longctx-900k",
+      "section": "sec-oasp-kv",
+      "name": "64 路 100K–900K 长文档吞吐",
+      "unit": "tok/s ↑",
+      "core": true,
+      "values": [
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "18.3–27.5 tok/s（命中 88.9%，57.4 GiB L2；对 SGLang 700K 22.2× / 900K 28.6×）[7]",
+        "待测",
+        "待测"
+      ]
+    },
+    {
       "row_id": "res-overload-goodput",
       "section": "sec-oasp-kv",
       "name": "加压前景 Goodput 保持率",
@@ -2788,7 +2838,7 @@
       "section": "sec-network",
       "name": "极窄带弱网",
       "unit": "s / B ↓",
-      "core": false,
+      "core": true,
       "values": [
         "待测",
         "待测",
@@ -2803,7 +2853,7 @@
         "待测",
         "待测",
         "待测",
-        "待测",
+        "45.6 s · 274 KB（对 Zstd 理论下限 18,469 s：405×；上行 −99.97%；含底稿 88.7 s）[7]",
         "待测",
         "待测"
       ]
@@ -2879,6 +2929,31 @@
         "待测",
         "待测",
         "待测",
+        "待测",
+        "待测"
+      ]
+    },
+    {
+      "row_id": "net-weaknet-250k",
+      "section": "sec-network",
+      "name": "16 路×250K 丢包/窄带弱网",
+      "unit": "s ↓",
+      "core": true,
+      "values": [
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "待测",
+        "1.90–2.25 s（10M 丢包 2.4–3.3×；2M 1.93 s / 8.9× 对 Zstd 压缩）[7]",
         "待测",
         "待测"
       ]
