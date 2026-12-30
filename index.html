@@ -588,7 +588,7 @@
   <div class="radar-wrap" id="radar-overview">
     <div class="radar-svg-box">
       <div style="text-align:center;font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;">七维度综合总览</div>
-      <svg id="radar-svg" width="360" height="295" viewBox="0 0 380 310" aria-label="七维度总览雷达图"></svg>
+      <svg id="radar-svg" width="380" height="295" viewBox="-15 0 410 310" aria-label="七维度总览雷达图"></svg>
     </div>
     <div class="bar-panel">
       <div class="bar-panel-title">OASP 关键场景实测加速倍数（同引擎对照）</div>
@@ -980,23 +980,19 @@ function jumpSection(sid) {
   }
 
   const OASP_BAR_ITEMS = [
-    { label: '700K 上下文 · 128 路分支（2 Mbps 弱网）', match: '700K×128 分支耗时 (2 Mbps)', unit: 's' },
-    { label: '700K 上下文 · 128 路分支（10 Mbps 中网）', match: '700K×128 分支耗时 (10 Mbps)', unit: 's' },
-    { label: '700K 长对话续聊 · 第 2 轮首字延迟', match: '700K 第 2 轮首字延迟', unit: 's' },
-    { label: '128K 上下文 · 128 路并发分支（10 Mbps）', match: '128K×128 分支会话耗时', unit: 's' },
-    { label: '弱网单轮上行传输字节（省流）', match: '窄带传输字节与省流率', unit: 'MB' }
+    { label: '700K 上下文 · 128 路分支（2 Mbps 弱网）', id: 'net-swarm700k-2m', unit: 's' },
+    { label: '700K 上下文 · 128 路分支（10 Mbps 中网）', id: 'net-swarm700k-10m', unit: 's' },
+    { label: '700K 长对话续聊 · 第 2 轮首字延迟', id: 'oasp-turn2-ttft-700k', unit: 's' },
+    { label: '128K 上下文 · 128 路并发分支（10 Mbps）', id: 'oasp-swarm128k-128', unit: 's' },
+    { label: '弱网单轮上行传输字节（省流）', id: 'net-narrowband', unit: 'MB' }
   ];
 
   function renderOaspRadar() {
     const box = document.getElementById('oasp-bar-list');
     if (!box) return;
-    const allRows = Array.from(document.querySelectorAll('tbody tr.metric-row'));
     const entries = [];
     OASP_BAR_ITEMS.forEach(item => {
-      const tr = allRows.find(r => {
-        const el = r.querySelector('.m-name, .sticky-col');
-        return el && el.textContent.includes(item.match);
-      });
+      const tr = document.querySelector(`tr.data-row[data-metric-id="${item.id}"]`);
       if (!tr) return;
       const tds = tr.querySelectorAll('td');
       const raw0 = tds[2] ? tds[2].textContent.trim() : '';
