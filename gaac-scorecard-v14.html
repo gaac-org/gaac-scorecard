@@ -571,7 +571,7 @@
     <div class="bar-panel">
       <div class="bar-panel-title">跨网络与长上下文耗时对比（越低越快）</div>
       <div class="bar-panel-sub">同引擎实测 · 灰柱 OpenAI标准 vs 青柱 OASP · 顶部为加速倍数</div>
-      <svg id="oasp-bar-svg" width="460" height="275" viewBox="0 0 460 275" aria-label="跨网络与长上下文耗时对比柱状图"></svg>
+      <svg id="oasp-bar-svg" width="460" height="295" viewBox="0 0 460 295" aria-label="跨网络与长上下文耗时对比柱状图"></svg>
     </div>
     <div class="radar-meta">
       <h2>总览图例（Overview）</h2>
@@ -987,8 +987,8 @@ function jumpSection(sid) {
       return;
     }
 
-    const W = 460, H = 275;
-    const padL = 44, padR = 14, padT = 30, padB = 46;
+    const W = 460, H = 295;
+    const padL = 44, padR = 14, padT = 26, padB = 66;
     const plotW = W - padL - padR, plotH = H - padT - padB;
     const maxVal = Math.max(...entries.map(e => Math.max(e.v0, e.v3)));
     const yMax = Math.ceil(maxVal / 100) * 100;
@@ -1027,7 +1027,7 @@ function jumpSection(sid) {
       const h3 = Math.max(4, baseY - y3);
       const ratioStr = e.ratio >= 10 ? e.ratio.toFixed(1) + '×' : e.ratio.toFixed(1) + '×';
       const badgeW = ratioStr.length * 6.5 + 10;
-      const badgeY = Math.max(padT + 2, Math.min(y0, y3) - 28);
+      const badgeY = baseY + 35;
 
       html += `<g class="bar-group" data-bar-idx="${idx}">`;
       html += `<title>${e.item.l1} (${e.item.l2}): OpenAI标准 ${e.v0}s → OASP ${e.v3}s (${ratioStr})</title>`;
