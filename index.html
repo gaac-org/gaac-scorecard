@@ -415,6 +415,29 @@
     padding-left: 18px;
   }
   footer.notes li { margin-bottom: 4px; }
+
+  .radar-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin: 12px 0 14px;
+  }
+  .radar-svg-box { flex: 0 0 auto; }
+  .radar-meta { max-width: 320px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+  .radar-meta h2 { margin: 0 0 6px; font-size: 14px; color: var(--text); font-weight: 600; }
+  .radar-legend { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .radar-leg-item { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text); }
+  .radar-dot { width: 10px; height: 10px; border-radius: 2px; flex: 0 0 10px; }
+  .radar-axis-label { font-size: 11.5px; fill: #374151; font-weight: 600; cursor: pointer; }
+  .radar-axis-label:hover { fill: #2563eb; text-decoration: underline; }
+  .radar-axis-sub { font-size: 10px; fill: #9ca3af; }
+
 </style>
 </head>
 <body>
@@ -435,6 +458,14 @@
     <div class="scroll-hint">← 表格较宽，可左右滑动查看全部 16 套方案 →</div>
   </div>
 
+  <div class="radar-wrap" id="radar-overview">
+    <div class="radar-svg-box"><svg id="radar-svg" width="380" height="310" viewBox="0 0 380 310" aria-label="七维度总览雷达图"></svg></div>
+    <div class="radar-meta">
+      <h2>七维度总览（Overview）</h2>
+      <div>按各板块已实测指标自动归一化至 0–100（待测维度记 0 并标灰）。点击多边形顶点可跳转对应板块；在下方表头勾选方案可实时切换对比。</div>
+      <div class="radar-legend" id="radar-legend"></div>
+    </div>
+  </div>
   <div class="table-wrap">
     <table id="scorecard">
       <thead>
@@ -633,6 +664,147 @@ function jumpSection(sid) {
   });
   window.addEventListener('scroll', () => { if (activeEl) positionTip(activeEl); }, { passive: true });
 })();
+
+(function initRadarOverview() {
+  const AXES = [
+    { sec: 'sec-quality', label: '一、质量交付' },
+    { sec: 'sec-base', label: '二、并发吞吐' },
+    { sec: 'sec-trace', label: '三、Trace 回放' },
+    { sec: 'sec-oasp', label: '四、OASP与KV' },
+    { sec: 'sec-net', label: '五、弱网带宽' },
+    { sec: 'sec-multimodal', label: '六、多模态' },
+    { sec: 'sec-security', label: '七、安全防越权' }
+  ];
+  const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
+  const DEFAULT_COLS = [0, 3, 9];
+
+  function parseNum(txt) {
+    if (!txt) return null;
+    const t = txt.trim();
+    if (!t || t.includes('待测') || t === '—' || t === '-') return null;
+    const m = t.replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+    return m ? parseFloat(m[0]) : null;
+  }
+
+  function getPlanName(colIdx) {
+    const th = document.querySelector(`.plan-th[data-col="${colIdx}"] .plan-name`);
+    return th ? th.textContent.trim().replace(/\s+/g, ' ') : `方案 ${colIdx + 1}`;
+  }
+
+  function computeSectionScores(colIndices) {
+    const scores = {};
+    colIndices.forEach(c => { scores[c] = AXES.map(() => 0); });
+    const axisHasData = AXES.map(() => false);
+
+    AXES.forEach((ax, aIdx) => {
+      const rows = Array.from(document.querySelectorAll(`tr.data-row[data-sec-body="${ax.sec}"]`));
+      const rowNorms = [];
+      rows.forEach(tr => {
+        const unitCell = tr.querySelector('.col-unit');
+        const unitTxt = unitCell ? unitCell.textContent : '';
+        const lowerBetter = unitTxt.includes('↓');
+        const vals = {};
+        const allNums = [];
+        tr.querySelectorAll('td.val-td[data-col]').forEach(td => {
+          const v = parseNum(td.textContent);
+          if (v !== null) {
+            vals[parseInt(td.dataset.col, 10)] = v;
+            allNums.push(v);
+          }
+        });
+        if (allNums.length === 0) return;
+        axisHasData[aIdx] = true;
+        const maxV = Math.max(...allNums);
+        const minV = Math.min(...allNums);
+        rowNorms.push({ vals, maxV, minV, lowerBetter });
+      });
+
+      if (rowNorms.length > 0) {
+        colIndices.forEach(c => {
+          let sum = 0, cnt = 0;
+          rowNorms.forEach(r => {
+            if (r.vals[c] === undefined) return;
+            let s = 80;
+            if (r.maxV > r.minV) {
+              s = r.lowerBetter
+                ? 25 + 75 * (r.maxV - r.vals[c]) / (r.maxV - r.minV)
+                : 25 + 75 * (r.vals[c] - r.minV) / (r.maxV - r.minV);
+            }
+            sum += s; cnt += 1;
+          });
+          scores[c][aIdx] = cnt > 0 ? Math.round(sum / cnt) : 0;
+        });
+      }
+    });
+    return { scores, axisHasData };
+  }
+
+  function renderRadar() {
+    const svg = document.getElementById('radar-svg');
+    const legend = document.getElementById('radar-legend');
+    if (!svg || !legend) return;
+
+    const checked = Array.from(document.querySelectorAll('.col-chk:checked'))
+      .map(el => parseInt(el.dataset.col, 10))
+      .filter(n => !Number.isNaN(n));
+    const cols = (checked.length > 0 ? checked : DEFAULT_COLS).slice(0, 6);
+    const { scores, axisHasData } = computeSectionScores(cols);
+
+    const cx = 190, cy = 158, R = 104, N = AXES.length;
+    const angle = i => -Math.PI / 2 + (2 * Math.PI * i) / N;
+    const pt = (i, r) => [cx + r * Math.cos(angle(i)), cy + r * Math.sin(angle(i))];
+
+    let html = '';
+    [0.25, 0.5, 0.75, 1].forEach(lvl => {
+      const pts = AXES.map((_, i) => pt(i, R * lvl).map(v => v.toFixed(1)).join(',')).join(' ');
+      html += `<polygon points="${pts}" fill="none" stroke="#e5e7eb" stroke-width="1"/>`;
+    });
+
+    AXES.forEach((ax, i) => {
+      const [x2, y2] = pt(i, R);
+      const dash = axisHasData[i] ? '' : ' stroke-dasharray="3,3"';
+      html += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#d1d5db" stroke-width="1"${dash}/>`;
+      const [lx, ly] = pt(i, R + 22);
+      const anchor = Math.abs(lx - cx) < 12 ? 'middle' : (lx > cx ? 'start' : 'end');
+      html += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" class="radar-axis-label" data-sec="${ax.sec}">${ax.label}</text>`;
+      if (!axisHasData[i]) {
+        html += `<text x="${lx.toFixed(1)}" y="${(ly + 13).toFixed(1)}" text-anchor="${anchor}" class="radar-axis-sub">(待测)</text>`;
+      }
+    });
+
+    cols.forEach((c, idx) => {
+      const color = COLORS[idx % COLORS.length];
+      const pts = scores[c].map((v, i) => pt(i, R * (v / 100)).map(n => n.toFixed(1)).join(',')).join(' ');
+      html += `<polygon points="${pts}" fill="${color}" fill-opacity="0.14" stroke="${color}" stroke-width="2"/>`;
+      scores[c].forEach((v, i) => {
+        if (v > 0) {
+          const [px, py] = pt(i, R * (v / 100));
+          html += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3" fill="${color}"/>`;
+        }
+      });
+    });
+
+    svg.innerHTML = html;
+    svg.querySelectorAll('.radar-axis-label').forEach(el => {
+      el.addEventListener('click', () => {
+        const target = document.querySelector(`tr.sec-row[data-sec="${el.dataset.sec}"]`);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+
+    legend.innerHTML = cols.map((c, idx) => {
+      const color = COLORS[idx % COLORS.length];
+      return `<div class="radar-leg-item"><span class="radar-dot" style="background:${color}"></span><span>${getPlanName(c)}</span></div>`;
+    }).join('');
+  }
+
+  document.addEventListener('change', e => {
+    if (e.target && e.target.classList && e.target.classList.contains('col-chk')) renderRadar();
+  });
+  document.addEventListener('DOMContentLoaded', renderRadar);
+  renderRadar();
+})();
+
 </script>
 </body>
 </html>
