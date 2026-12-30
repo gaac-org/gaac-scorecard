@@ -463,8 +463,8 @@
     display: block;
   }
   .bar-group { cursor: pointer; }
-  .bar-group:hover rect.bar-oasp { fill: #0f766e; }
-  .bar-group:hover rect.bar-base { fill: #64748b; }
+  .bar-group:hover rect.bar-oasp { fill: #047857; }
+  .bar-group:hover rect.bar-base { fill: #1d4ed8; }
 
   @media (max-width: 768px) {
     body { padding: 0; font-size: 12px; }
@@ -571,7 +571,7 @@
     </div>
     <div class="bar-panel">
       <div class="bar-panel-title">跨网络与长上下文耗时对比（越低越快）</div>
-      <div class="bar-panel-sub">同引擎实测 · 灰柱 OpenAI标准 vs 青柱 OASP · 底部为加速倍数</div>
+      <div class="bar-panel-sub">同引擎实测 · 蓝柱 Flare OpenAI标准 vs 绿柱 Flare OASP · 底部为加速倍数</div>
       <svg id="oasp-bar-svg" width="560" height="295" viewBox="0 0 560 295" aria-label="跨网络与长上下文耗时对比柱状图"></svg>
     </div>
     <div class="radar-meta">
@@ -1006,11 +1006,11 @@ function jumpSection(sid) {
     const baseY = padT + plotH;
 
     let html = '';
-    // Legend top-left
-    html += `<rect x="${padL + 6}" y="6" width="10" height="10" rx="2" fill="#94a3b8"/>`;
-    html += `<text x="${padL + 20}" y="15" font-size="10.5" fill="#475569">OpenAI标准</text>`;
-    html += `<rect x="${padL + 92}" y="6" width="10" height="10" rx="2" fill="#0d9488"/>`;
-    html += `<text x="${padL + 106}" y="15" font-size="10.5" fill="#0f766e" font-weight="600">OASP</text>`;
+    // Legend top-left (unified with radar colors: Blue = Flare OpenAI标准, Green = Flare OASP)
+    html += `<rect x="${padL + 6}" y="6" width="10" height="10" rx="2" fill="#2563eb"/>`;
+    html += `<text x="${padL + 20}" y="15" font-size="10.5" fill="#1e40af" font-weight="600">Flare OpenAI标准</text>`;
+    html += `<rect x="${padL + 124}" y="6" width="10" height="10" rx="2" fill="#059669"/>`;
+    html += `<text x="${padL + 138}" y="15" font-size="10.5" fill="#047857" font-weight="600">Flare OASP</text>`;
 
     // Horizontal uniform linear grid lines
     const steps = 4;
@@ -1041,16 +1041,16 @@ function jumpSection(sid) {
 
       html += `<g class="bar-group" data-bar-idx="${idx}">`;
       html += `<title>${e.item.l1} (${e.item.l2}): OpenAI标准 ${e.v0}s → OASP ${e.v3}s (${ratioStr})</title>`;
-      // Base bar (slate grey)
-      html += `<rect class="bar-base" x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${barW}" height="${h0.toFixed(1)}" rx="2.5" fill="#94a3b8"/>`;
-      // OASP bar (emerald teal)
-      html += `<rect class="bar-oasp" x="${x3.toFixed(1)}" y="${y3.toFixed(1)}" width="${barW}" height="${h3.toFixed(1)}" rx="2.5" fill="#0d9488"/>`;
+      // Base bar (blue, matches radar Flare OpenAI标准)
+      html += `<rect class="bar-base" x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${barW}" height="${h0.toFixed(1)}" rx="2.5" fill="#2563eb"/>`;
+      // OASP bar (green, matches radar Flare OASP)
+      html += `<rect class="bar-oasp" x="${x3.toFixed(1)}" y="${y3.toFixed(1)}" width="${barW}" height="${h3.toFixed(1)}" rx="2.5" fill="#059669"/>`;
       // Value labels on top of each bar
-      html += `<text x="${(x0 + barW / 2).toFixed(1)}" y="${(y0 - 4).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="#475569">${fmtVal(e.v0)}</text>`;
-      html += `<text x="${(x3 + barW / 2).toFixed(1)}" y="${(y3 - 4).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="#0f766e" font-weight="600">${fmtVal(e.v3)}</text>`;
-      // Academic speedup badge above the pair
-      html += `<rect x="${(cx - badgeW / 2).toFixed(1)}" y="${badgeY.toFixed(1)}" width="${badgeW.toFixed(1)}" height="16" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1"/>`;
-      html += `<text x="${cx.toFixed(1)}" y="${(badgeY + 11.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">${ratioStr}</text>`;
+      html += `<text x="${(x0 + barW / 2).toFixed(1)}" y="${(y0 - 4).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="#1e40af">${fmtVal(e.v0)}</text>`;
+      html += `<text x="${(x3 + barW / 2).toFixed(1)}" y="${(y3 - 4).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="#047857" font-weight="600">${fmtVal(e.v3)}</text>`;
+      // Academic speedup badge at bottom
+      html += `<rect x="${(cx - badgeW / 2).toFixed(1)}" y="${badgeY.toFixed(1)}" width="${badgeW.toFixed(1)}" height="16" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>`;
+      html += `<text x="${cx.toFixed(1)}" y="${(badgeY + 11.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">${ratioStr}</text>`;
       // X-axis two-line label
       html += `<text x="${cx.toFixed(1)}" y="${(baseY + 15).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="500" fill="#334155">${e.item.l1}</text>`;
       html += `<text x="${cx.toFixed(1)}" y="${(baseY + 29).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="#64748b">${e.item.l2}</text>`;
