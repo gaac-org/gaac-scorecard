@@ -613,8 +613,9 @@
 
   <div class="radar-wrap" id="radar-overview">
     <div class="radar-svg-box">
-      <div style="text-align:center;font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;">七维度综合总览</div>
-      <svg id="radar-svg" width="380" height="295" viewBox="-15 0 410 310" aria-label="七维度总览雷达图"></svg>
+      <div style="text-align:center;font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;">六维度推理能力总览</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin-bottom:4px;">质量一致前提下</div>
+      <svg id="radar-svg" width="380" height="295" viewBox="-15 0 410 310" aria-label="六维度推理能力总览雷达图"></svg>
     </div>
     <div class="bar-panel">
       <div class="bar-panel-title">OASP 关键场景实测加速倍数（同引擎对照）</div>
@@ -623,7 +624,7 @@
     </div>
     <div class="radar-meta">
       <h2>总览图例（Overview）</h2>
-      <div>左图按七大板块综合计分（0–100），右图由下表实时计算同引擎 OASP 相对 OpenAI 标准的加速/省流倍数。点击任意维度或条目可跳转对应行。</div>
+      <div>左图按六大推理板块综合计分（0–100，质量交付作为防劣化门禁保留在下方表格中），右图由下表实时计算同引擎 OASP 相对 OpenAI 标准的加速/省流倍数。点击任意维度或条目可跳转对应行。</div>
       <div class="radar-legend" id="radar-legend"></div>
     </div>
   </div>
@@ -828,7 +829,6 @@ function jumpSection(sid) {
 
 (function initRadarOverview() {
   const AXES = [
-    { sec: 'sec-quality', label: '一、质量交付' },
     { sec: 'sec-compute', label: '二、基础算力' },
     { sec: 'sec-trace', label: '三、Trace 回放' },
     { sec: 'sec-oasp-kv', label: '四、OASP与KV' },
@@ -995,12 +995,12 @@ function jumpSection(sid) {
       });
     });
 
-    const SHORT_AXES = ['质量', '算力', 'Trace', 'OASP/KV', '弱网', '多模态', '安全'];
+    const SHORT_AXES = ['算力', 'Trace', 'OASP/KV', '弱网', '多模态', '安全'];
     legend.innerHTML = cols.map((c, idx) => {
       const color = COLORS[idx % COLORS.length];
       const measured = scores[c].filter(v => v !== null).length;
       const perAxis = counts[c].map((n, i) => n > 0 ? `${SHORT_AXES[i]}${n}` : null).filter(Boolean).join(' · ');
-      return `<div class="radar-leg-item"><span class="radar-dot" style="background:${color}"></span><span>${getPlanName(c)}（${measured}/7 维${perAxis ? '：' + perAxis : ''}）</span></div>`;
+      return `<div class="radar-leg-item"><span class="radar-dot" style="background:${color}"></span><span>${getPlanName(c)}（${measured}/6 维${perAxis ? '：' + perAxis : ''}）</span></div>`;
     }).join('') + '<div style="font-size:11px;color:#6b7280;margin-top:4px;">括号内为各维度已计分指标数。</div>';
 
     renderOaspRadar(cols);
