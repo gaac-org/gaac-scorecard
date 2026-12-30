@@ -17,7 +17,7 @@
     "Flare (C=256) OpenAI标准 · 4卡",
     "gaac-org/gaac-baseline OASP · 4卡",
     "OminiX-ai/OminiX-DS4F-Cuda OASP · 4/8卡",
-    "gaac-org/gaac-inference-arena OASP · 4/8卡",
+    "gaac-org/gaac-inference-arena OASP-Serve · 4卡",
     "Flare 调优 OASP · 4卡",
     "SGLang 调优 OASP · 4卡"
   ],
@@ -133,7 +133,7 @@
       },
       {
         "col": 13,
-        "name": "gaac-org/gaac-inference-arena OASP · 4/8卡",
+        "name": "gaac-org/gaac-inference-arena OASP-Serve · 4卡",
         "filled_all": 6,
         "total_all": 124,
         "filled_core": 6,
@@ -203,7 +203,7 @@
         "Flare C=256",
         "vLLM + OASP",
         "CUDA+Rust 五模态 · OASP",
-        "vLLM + OASP · 弱网/Swarm",
+        "OASP-Serve · 4 卡",
         "优化方案 C · Flare + OASP · 4卡 · 待测",
         "优化方案 D · SGLang + OASP · 4卡 · 待测"
       ]
@@ -228,7 +228,7 @@
         "4× PRO 6000",
         "4× PRO 6000",
         "4×/8× PRO 6000",
-        "4×/8× PRO 6000",
+        "4× PRO 6000",
         "4×/8× PRO 6000",
         "4×/8× PRO 6000"
       ]
@@ -2853,7 +2853,7 @@
         "待测",
         "待测",
         "待测",
-        "45.6 s · 274 KB（对 Zstd 理论下限 18,469 s：405×；上行 −99.97%；含底稿 88.7 s）[7]",
+        "45.6 s · 274 KB（对 Zstd 理论下限 256.3 MB / 18,469 s：405×，上行减少 99.89%；含底稿 88.7 s）[7]",
         "待测",
         "待测"
       ]
