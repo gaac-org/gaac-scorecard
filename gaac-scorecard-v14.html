@@ -439,51 +439,77 @@
   .radar-axis-sub { font-size: 10px; fill: #9ca3af; }
 
   .bar-panel {
-    flex: 1 1 320px;
-    max-width: 440px;
-    min-width: 260px;
+    flex: 1 1 340px;
+    max-width: 460px;
+    min-width: 280px;
   }
   .bar-panel-title {
     font-size: 13px;
     font-weight: 600;
     color: var(--text);
-    margin-bottom: 10px;
+    margin-bottom: 12px;
+    text-align: center;
   }
   .bar-list {
     display: flex;
-    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-around;
     gap: 10px;
+    height: 220px;
+    padding: 20px 8px 8px;
+    border-bottom: 1px solid #d1d5db;
   }
   .bar-item {
+    flex: 1 1 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
     cursor: pointer;
-    padding: 4px 6px;
     border-radius: 6px;
+    padding: 2px;
     transition: background 0.12s;
   }
   .bar-item:hover { background: #f3f4f6; }
-  .bar-row-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
-    font-size: 12px;
+  .bar-val {
+    color: #2563eb;
+    font-size: 12.5px;
+    font-weight: 700;
     margin-bottom: 4px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
-  .bar-label { color: var(--text); font-weight: 500; }
-  .bar-val { color: #2563eb; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .bar-track {
-    height: 8px;
-    background: #e5e7eb;
-    border-radius: 4px;
-    overflow: hidden;
+  .bar-col-wrap {
+    width: 34px;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
   }
   .bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #3b82f6, #10b981);
-    border-radius: 4px;
+    width: 100%;
+    background: linear-gradient(180deg, #10b981, #3b82f6);
+    border-radius: 5px 5px 0 0;
+    min-height: 10px;
+  }
+  .bar-labels-row {
+    display: flex;
+    justify-content: space-around;
+    gap: 10px;
+    padding: 6px 8px 0;
+  }
+  .bar-label {
+    flex: 1 1 0;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text);
+    line-height: 1.35;
+    cursor: pointer;
   }
   .bar-sub {
-    font-size: 11px;
+    display: block;
+    font-size: 10px;
     color: var(--muted);
     margin-top: 2px;
   }
@@ -593,6 +619,7 @@
     <div class="bar-panel">
       <div class="bar-panel-title">OASP 关键场景实测加速倍数（同引擎对照）</div>
       <div class="bar-list" id="oasp-bar-list"></div>
+      <div class="bar-labels-row" id="oasp-bar-labels"></div>
     </div>
     <div class="radar-meta">
       <h2>总览图例（Overview）</h2>
@@ -980,15 +1007,16 @@ function jumpSection(sid) {
   }
 
   const OASP_BAR_ITEMS = [
-    { label: '700K 上下文 · 128 路分支（2 Mbps 弱网）', id: 'net-swarm700k-2m', unit: 's' },
-    { label: '700K 上下文 · 128 路分支（10 Mbps 中网）', id: 'net-swarm700k-10m', unit: 's' },
-    { label: '700K 长对话续聊 · 第 2 轮首字延迟', id: 'oasp-turn2-ttft-700k', unit: 's' },
-    { label: '128K 上下文 · 128 路并发分支（10 Mbps）', id: 'oasp-swarm128k-128', unit: 's' },
-    { label: '弱网单轮上行传输字节（省流）', id: 'net-narrowband', unit: 'MB' }
+    { label: '700K×128<br>2M 弱网', id: 'net-swarm700k-2m', unit: 's' },
+    { label: '700K×128<br>10M 中网', id: 'net-swarm700k-10m', unit: 's' },
+    { label: '700K 续聊<br>第2轮首字', id: 'oasp-turn2-ttft-700k', unit: 's' },
+    { label: '128K×128<br>并发分支', id: 'oasp-swarm128k-128', unit: 's' },
+    { label: '弱网上行<br>字节省流', id: 'net-narrowband', unit: 'MB' }
   ];
 
   function renderOaspRadar() {
     const box = document.getElementById('oasp-bar-list');
+    const labelsBox = document.getElementById('oasp-bar-labels');
     if (!box) return;
     const entries = [];
     OASP_BAR_ITEMS.forEach(item => {
@@ -1006,27 +1034,29 @@ function jumpSection(sid) {
     });
     if (!entries.length) {
       box.innerHTML = '<div style="font-size:12px;color:var(--muted);">暂无可比实测数据</div>';
+      if (labelsBox) labelsBox.innerHTML = '';
       return;
     }
     const maxLog = Math.max(...entries.map(e => Math.log10(e.ratio + 1)));
     box.innerHTML = entries.map((e, idx) => {
-      const pct = Math.max(12, Math.round((Math.log10(e.ratio + 1) / maxLog) * 100));
+      const pct = Math.max(14, Math.round((Math.log10(e.ratio + 1) / maxLog) * 100));
       const ratioStr = e.ratio >= 10 ? e.ratio.toFixed(1) + '×' : e.ratio.toFixed(2) + '×';
-      return `<div class="bar-item" data-bar-idx="${idx}">
-        <div class="bar-row-top">
-          <span class="bar-label">${e.item.label}</span>
-          <span class="bar-val">${ratioStr}</span>
-        </div>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
-        <div class="bar-sub">OpenAI标准 ${e.v0} ${e.item.unit} → OASP ${e.v3} ${e.item.unit}</div>
+      return `<div class="bar-item" data-bar-idx="${idx}" title="OpenAI标准 ${e.v0} ${e.item.unit} → OASP ${e.v3} ${e.item.unit}">
+        <div class="bar-val">${ratioStr}</div>
+        <div class="bar-col-wrap"><div class="bar-fill" style="height:${pct}%"></div></div>
       </div>`;
     }).join('');
-    box.querySelectorAll('.bar-item').forEach(el => {
-      el.addEventListener('click', () => {
-        const ent = entries[parseInt(el.dataset.barIdx, 10)];
-        if (ent && ent.tr) ent.tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
-    });
+    if (labelsBox) {
+      labelsBox.innerHTML = entries.map((e, idx) =>
+        `<div class="bar-label" data-bar-idx="${idx}">${e.item.label}<span class="bar-sub">${e.v0}→${e.v3}${e.item.unit}</span></div>`
+      ).join('');
+    }
+    const jump = el => {
+      const ent = entries[parseInt(el.dataset.barIdx, 10)];
+      if (ent && ent.tr) ent.tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    box.querySelectorAll('.bar-item').forEach(el => el.addEventListener('click', () => jump(el)));
+    if (labelsBox) labelsBox.querySelectorAll('.bar-label').forEach(el => el.addEventListener('click', () => jump(el)));
   }
 
   window.__renderRadar = renderRadar;
