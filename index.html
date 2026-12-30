@@ -498,10 +498,6 @@
 
   <div class="toolbar">
     <nav class="nav-pills" aria-label="章节导航"><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-overview')">总览</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-quality')">一、质量</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-compute')">二、基础算力</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-trace')">三、Trace 回放</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-oasp-kv')">四、OASP与KV</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-network')">五、弱网带宽</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-multimodal')">六、多模态</a><a class="nav-pill" href="javascript:void(0)" onclick="jumpSection('sec-security')">七、安全</a></nav>
-    <div class="view-switch" role="group" aria-label="视图切换">
-      <button type="button" id="btnViewCore" class="view-btn active" onclick="setViewMode('core')">核心视图（35 项）</button>
-      <button type="button" id="btnViewAll" class="view-btn" onclick="setViewMode('all')">全部指标（121 项）</button>
-    </div>
     <div class="scroll-hint">← 表格较宽，可左右滑动查看全部 16 套方案 →</div>
   </div>
 
@@ -944,8 +940,7 @@ function setViewMode(mode) {
 }
 
 (function initViewMode() {
-  const params = new URLSearchParams(window.location.search);
-  setViewMode(params.get('view') === 'all' ? 'all' : 'core');
+  setViewMode('all');
 })();
 
 </script>
