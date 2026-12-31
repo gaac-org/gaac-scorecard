@@ -577,9 +577,9 @@
 
   <div class="radar-wrap" id="radar-overview">
     <div class="radar-svg-box">
-      <div style="text-align:center;font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;">七维度推理能力总览</div>
+      <div style="text-align:center;font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;">六维度推理能力总览</div>
       <div style="text-align:center;font-size:11px;color:var(--muted);margin-bottom:4px;">质量一致前提下</div>
-      <svg id="radar-svg" width="380" height="295" viewBox="-15 0 410 310" aria-label="七维度推理能力总览雷达图"></svg>
+      <svg id="radar-svg" width="380" height="295" viewBox="-15 0 410 310" aria-label="六维度推理能力总览雷达图"></svg>
     </div>
     <div class="bar-panel">
       <div class="bar-panel-title">跨网络梯度与长上下文耗时对比（越低越快）</div>
@@ -588,7 +588,7 @@
     </div>
     <div class="radar-meta">
       <h2>总览图例（Overview）</h2>
-      <div>左图按七大推理维度综合计分（0–100，OASP 与 KV 独立计分，质量交付保留在下方表格中），右图由下表实时计算同引擎 OASP 相对 OpenAI 标准的耗时对比与加速倍数。点击任意维度或柱子可跳转对应行。</div>
+      <div>左图按六大推理维度综合计分（0–100，OASP 与 KV 独立计分，质量交付与安全防越权保留在下方表格中），右图由下表实时计算同引擎 OASP 相对 OpenAI 标准的耗时对比与加速倍数。点击任意维度或柱子可跳转对应行。</div>
       <div class="radar-legend" id="radar-legend"></div>
     </div>
   </div>
@@ -798,8 +798,7 @@ function jumpSection(sid) {
     { sec: 'sec-oasp-kv', label: '四A、OASP', matchPrefix: 'oasp-' },
     { sec: 'sec-oasp-kv', label: '四B、KV 管理', excludePrefix: 'oasp-' },
     { sec: 'sec-network', label: '五、弱网带宽' },
-    { sec: 'sec-multimodal', label: '六、多模态' },
-    { sec: 'sec-security', label: '七、安全防越权' }
+    { sec: 'sec-multimodal', label: '六、多模态' }
   ];
   const COLORS = ['#2563eb', '#059669', '#f59e0b', '#0d9488', '#8b5cf6', '#ef4444'];
   // Default: Flare OpenAI (0), Flare OASP (3), gaac-baseline OASP (11), OASP-Serve (13)
@@ -965,12 +964,12 @@ function jumpSection(sid) {
       });
     });
 
-    const SHORT_AXES = ['算力', 'Trace', 'OASP', 'KV', '弱网', '多模态', '安全'];
+    const SHORT_AXES = ['算力', 'Trace', 'OASP', 'KV', '弱网', '多模态'];
     legend.innerHTML = cols.map((c, idx) => {
       const color = COLORS[idx % COLORS.length];
       const measured = scores[c].filter(v => v !== null).length;
       const perAxis = counts[c].map((n, i) => n > 0 ? `${SHORT_AXES[i]}${n}` : null).filter(Boolean).join(' · ');
-      return `<div class="radar-leg-item"><span class="radar-dot" style="background:${color}"></span><span>${getPlanName(c)}（${measured}/7 维${perAxis ? '：' + perAxis : ''}）</span></div>`;
+      return `<div class="radar-leg-item"><span class="radar-dot" style="background:${color}"></span><span>${getPlanName(c)}（${measured}/${AXES.length} 维${perAxis ? '：' + perAxis : ''}）</span></div>`;
     }).join('') + '<div style="font-size:11px;color:#6b7280;margin-top:4px;">括号内为各维度已计分指标数。</div>';
 
     renderOaspRadar(cols);
